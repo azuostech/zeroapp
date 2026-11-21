@@ -90,3 +90,17 @@ create policy "mavf_objectives_admin_update_all"
         and (profiles.is_admin = true or profiles.role = 'admin')
     )
   );
+
+drop policy if exists "mavf_objectives_admin_insert_all" on public.mavf_objectives;
+create policy "mavf_objectives_admin_insert_all"
+  on public.mavf_objectives
+  for insert
+  to authenticated
+  with check (
+    exists (
+      select 1
+      from public.profiles
+      where profiles.id = auth.uid()
+        and (profiles.role = 'admin' or coalesce(profiles.is_admin, false) = true)
+    )
+  );

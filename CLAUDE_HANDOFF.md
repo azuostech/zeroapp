@@ -2600,3 +2600,10 @@ Implementado:
 - QA autenticado de interface Q1–Q13, crons manuais e backfill ainda estão pendentes. A migration e os testes SQL I1–I10 já foram concluídos em produção; os testes SQL usaram `ROLLBACK` e não deixaram dados.
 - A auditoria npm em 07/11/2026 reportou vulnerabilidades no stack (incluindo Next.js). Na árvore do `exceljs`, `brace-expansion` foi fixado no lockfile em 1.1.21; permanece a vulnerabilidade moderada de `uuid` 8.x, em funções que esta rota não usa. A rota do ZeroApp usa somente leitura de XLSX, limitada a 5 MB. Não foi executado `npm audit fix`, pois as demais correções sugeridas incluem mudanças potencialmente incompatíveis; tratar em atualização de dependências separada antes da promoção.
 - Cripto e COE usam cadastro manual em “Outro”; não há tela especializada. IR, come-cotas, taxas, suitability, recomendação, Open Finance e integração direta com corretoras estão fora do escopo.
+
+## Atualização 2026-11-21 — RLS de criação administrativa de objetivos MAVF
+
+- A policy `mavf_objectives_admin_insert_all` permite que usuários autenticados com `profiles.role = 'admin'` ou `profiles.is_admin = true` criem objetivos MAVF em nome de outro usuário.
+- O schema-base `mavf-objectives.sql` e a migration incremental `scripts/migrate-mavf-objectives-admin-write-rls.sql` usam a mesma definição.
+- A migration foi aplicada em produção de forma idempotente e a policy foi confirmada em `pg_policies` com comando `INSERT` e role `authenticated`.
+- O teste real foi executado dentro de transação: um admin inseriu um objetivo para outro usuário, o `ROLLBACK` foi concluído e a conferência final confirmou zero linhas de QA persistidas.
