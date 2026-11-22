@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { SHAMAR_ENABLED } from '@/src/lib/features';
 import { getBrowserSupabase } from '@/src/lib/supabase/browser';
+import { buildAdminOverview } from '@/src/modules/admin/domain/admin-overview';
 
 const THEME_KEY = 'zeroapp-theme';
 
@@ -57,6 +58,8 @@ export default function AdminPage() {
     let tierModalUser = null;
     let tierModalSelectedTier = 'DESPERTAR';
     let tierModalTurma = '';
+    let overviewLoaded = false;
+    let overviewLoading = false;
     const TIER_OPTIONS = [
       {
         id: 'DESPERTAR',
@@ -274,11 +277,112 @@ export default function AdminPage() {
       try {
         const payload = await apiRequest('/api/admin/users');
         allUsers = payload?.users || [];
+        overviewLoaded = false;
         updateStats();
         renderPending();
         renderUsers();
       } catch (error) {
         showToast(error.message || 'Erro ao carregar', 'red');
+      }
+    };
+
+    const overviewMetric = (label, value, detail, tone = '') => `
+      <article class="overview-metric ${tone}">
+        <span>${label}</span>
+        <strong>${value}</strong>
+        <small>${detail}</small>
+      </article>`;
+
+    const renderOverview = (activity) => {
+      const target = document.getElementById('overview-content');
+      if (!target) return;
+
+      const overview = buildAdminOverview({ users: allUsers, activity });
+      const maxTurma = Math.max(1, ...overview.turmas.map((item) => item.count));
+      const recentUsers = overview.recent_users.map((user) => `
+        <div class="overview-user-row">
+          <div class="overview-user-avatar">${esc((user.full_name || user.email || '?').charAt(0).toUpperCase())}</div>
+          <div class="overview-user-copy">
+            <strong>${esc(user.full_name || 'Sem nome')}</strong>
+            <span>${esc(user.email || '—')}</span>
+          </div>
+          ${tierBadgeHtml(user.tier)}
+          <time>${fmtDate(user.created_at)}</time>
+        </div>`).join('');
+      const updatedAt = overview.generated_at
+        ? new Date(overview.generated_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+        : 'agora';
+
+      target.innerHTML = `
+        <div class="overview-metrics-grid">
+          ${overviewMetric('Base de alunos', overview.total, `${overview.new_users_30d} novos nos últimos 30 dias`, 'blue')}
+          ${overviewMetric('Taxa de ativação', `${overview.activation_rate}%`, `${overview.statuses.active} alunos ativos`, 'green')}
+          ${overviewMetric('Novos em 7 dias', overview.new_users_7d, `${overview.new_users_30d} no período de 30 dias`, 'gold')}
+          ${overviewMetric('Compras ativas', overview.operation.purchases, 'registradas nos últimos 30 dias', 'purple')}
+          ${overviewMetric('Movimentações', overview.operation.platform_movements, 'ações na plataforma em 30 dias', 'green')}
+          ${overviewMetric('Precisam de atenção', overview.operation.open_attention, `${overview.operation.critical_errors} erros críticos`, overview.operation.critical_errors > 0 ? 'red' : 'gold')}
+        </div>
+
+        <div class="overview-columns">
+          <section class="overview-panel">
+            <div class="overview-panel-heading"><div><span>BASE</span><h3>Distribuição por tier</h3></div><b>${overview.total}</b></div>
+            <div class="overview-bars">
+              ${overview.tiers.map((tier) => `
+                <div class="overview-bar-row">
+                  <div class="overview-bar-copy"><span>${tier.label}</span><b>${tier.count} <small>${tier.percentage}%</small></b></div>
+                  <div class="overview-bar-track"><i class="tier-${tier.id.toLowerCase()}" style="width:${tier.percentage}%"></i></div>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <section class="overview-panel">
+            <div class="overview-panel-heading"><div><span>OPERAÇÃO</span><h3>Últimos 30 dias</h3></div><a href="/admin/atividade">Ver atividade →</a></div>
+            <div class="overview-operation-list">
+              <div><span>Relatórios de diagnóstico prontos</span><b>${overview.operation.diagnostics_ready}</b></div>
+              <div><span>Falhas de e-mail</span><b class="${overview.operation.email_failures > 0 ? 'danger' : ''}">${overview.operation.email_failures}</b></div>
+              <div><span>Pendências operacionais</span><b class="${overview.operation.open_attention > 0 ? 'warning' : ''}">${overview.operation.open_attention}</b></div>
+              <div><span>Erros críticos</span><b class="${overview.operation.critical_errors > 0 ? 'danger' : ''}">${overview.operation.critical_errors}</b></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="overview-columns overview-columns-bottom">
+          <section class="overview-panel">
+            <div class="overview-panel-heading"><div><span>SEGMENTAÇÃO</span><h3>Principais turmas</h3></div></div>
+            <div class="overview-turmas">
+              ${overview.turmas.length ? overview.turmas.map((turma) => `
+                <div class="overview-turma-row">
+                  <span title="${esc(turma.name)}">${esc(turma.name)}</span>
+                  <div><i style="width:${Math.round((turma.count / maxTurma) * 100)}%"></i></div>
+                  <b>${turma.count}</b>
+                </div>`).join('') : '<div class="overview-empty">Nenhuma turma cadastrada.</div>'}
+            </div>
+          </section>
+
+          <section class="overview-panel">
+            <div class="overview-panel-heading"><div><span>CADASTROS</span><h3>Alunos mais recentes</h3></div><a href="#" onclick="showView('users'); return false">Ver todos →</a></div>
+            <div class="overview-users">
+              ${recentUsers || '<div class="overview-empty">Nenhum aluno cadastrado.</div>'}
+            </div>
+          </section>
+        </div>
+        <div class="overview-updated">Atualizado em ${updatedAt}</div>`;
+    };
+
+    const loadOverview = async ({ force = false } = {}) => {
+      if ((overviewLoaded && !force) || overviewLoading) return;
+      const target = document.getElementById('overview-content');
+      overviewLoading = true;
+      if (target) target.innerHTML = '<div class="overview-loading"><div class="spinner"></div><span>Consolidando métricas...</span></div>';
+      try {
+        const activity = await apiRequest('/api/admin/activity?days=30');
+        renderOverview(activity);
+        overviewLoaded = true;
+      } catch (error) {
+        if (target) target.innerHTML = `<div class="overview-error">Não foi possível carregar as métricas operacionais.<button type="button" onclick="refreshOverview()">Tentar novamente</button></div>`;
+        showToast(error.message || 'Erro ao carregar métricas', 'red');
+      } finally {
+        overviewLoading = false;
       }
     };
 
@@ -602,7 +706,12 @@ export default function AdminPage() {
       document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
       document.getElementById(`view-${view}`)?.classList.add('active');
       document.getElementById(`nav-${view}`)?.classList.add('active');
+      const statsBar = document.getElementById('stats-bar');
+      if (statsBar) statsBar.style.display = view === 'stats' ? 'none' : '';
+      if (view === 'stats') void loadOverview();
     };
+
+    const refreshOverview = () => loadOverview({ force: true });
 
     const logout = async () => {
       try {
@@ -634,6 +743,7 @@ export default function AdminPage() {
     };
 
     window.showView = showView;
+    window.refreshOverview = refreshOverview;
     window.filterUsers = filterUsers;
     window.setStatus = setStatus;
     window.setShamarUnlocked = setShamarUnlocked;
@@ -652,6 +762,7 @@ export default function AdminPage() {
 
     return () => {
       delete window.showView;
+      delete window.refreshOverview;
       delete window.filterUsers;
       delete window.setStatus;
       delete window.setShamarUnlocked;
@@ -791,10 +902,22 @@ export default function AdminPage() {
           </div>
 
           <div className="view-content" id="view-stats">
-            <div className="section-title" style={{ marginBottom: '20px' }}>
-              Visão geral
+            <div className="overview-header">
+              <div>
+                <div className="overview-eyebrow">SAÚDE DO ZEROAPP</div>
+                <div className="section-title">Visão geral</div>
+                <p>Base de alunos, crescimento e operação consolidada dos últimos 30 dias.</p>
+              </div>
+              <button type="button" className="overview-refresh" onClick={() => window.refreshOverview?.()}>
+                ↻ Atualizar métricas
+              </button>
             </div>
-            <div style={{ color: 'var(--dim)', fontSize: '14px' }}>Em breve — métricas gerais da plataforma.</div>
+            <div id="overview-content">
+              <div className="overview-loading">
+                <div className="spinner" />
+                <span>Consolidando métricas...</span>
+              </div>
+            </div>
           </div>
         </main>
       </div>
@@ -1092,6 +1215,352 @@ export default function AdminPage() {
 
         .stat-value.blue {
           color: var(--blue);
+        }
+
+        .overview-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 24px;
+          margin-bottom: 24px;
+        }
+
+        .overview-eyebrow {
+          color: var(--green);
+          font-family: 'Space Mono', monospace;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 1.7px;
+          margin-bottom: 6px;
+        }
+
+        .overview-header .section-title {
+          font-size: 28px;
+        }
+
+        .overview-header p {
+          color: var(--dim);
+          font-size: 12px;
+          line-height: 1.6;
+          margin: 7px 0 0;
+        }
+
+        .overview-refresh {
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: 9px;
+          color: var(--dim);
+          cursor: pointer;
+          font-family: 'Sora', sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          padding: 9px 13px;
+          transition: all 0.15s;
+          white-space: nowrap;
+        }
+
+        .overview-refresh:hover {
+          border-color: rgba(0, 200, 83, 0.35);
+          color: var(--green);
+        }
+
+        .overview-metrics-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 12px;
+          margin-bottom: 18px;
+        }
+
+        .overview-metric {
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          min-width: 0;
+          overflow: hidden;
+          padding: 18px;
+          position: relative;
+        }
+
+        .overview-metric::before {
+          background: var(--blue);
+          content: '';
+          height: 3px;
+          left: 0;
+          position: absolute;
+          right: 0;
+          top: 0;
+        }
+
+        .overview-metric.green::before { background: var(--green); }
+        .overview-metric.gold::before { background: var(--gold); }
+        .overview-metric.red::before { background: var(--red); }
+        .overview-metric.purple::before { background: #9c5ad7; }
+
+        .overview-metric > span {
+          color: var(--muted);
+          display: block;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 1.2px;
+          margin-bottom: 7px;
+          text-transform: uppercase;
+        }
+
+        .overview-metric strong {
+          color: var(--text);
+          display: block;
+          font-family: 'Space Mono', monospace;
+          font-size: 25px;
+          line-height: 1.1;
+        }
+
+        .overview-metric small {
+          color: var(--dim);
+          display: block;
+          font-size: 10px;
+          margin-top: 7px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .overview-columns {
+          display: grid;
+          gap: 18px;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          margin-bottom: 18px;
+        }
+
+        .overview-columns-bottom {
+          align-items: stretch;
+        }
+
+        .overview-panel {
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          min-width: 0;
+          padding: 20px;
+        }
+
+        .overview-panel-heading {
+          align-items: center;
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 18px;
+        }
+
+        .overview-panel-heading span {
+          color: var(--green);
+          display: block;
+          font-family: 'Space Mono', monospace;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 1.4px;
+          margin-bottom: 4px;
+        }
+
+        .overview-panel-heading h3 {
+          color: var(--text);
+          font-family: 'Playfair Display', serif;
+          font-size: 17px;
+          font-weight: 600;
+          margin: 0;
+        }
+
+        .overview-panel-heading > b {
+          color: var(--dim);
+          font-family: 'Space Mono', monospace;
+          font-size: 18px;
+        }
+
+        .overview-panel-heading a {
+          color: var(--green);
+          font-size: 10px;
+          font-weight: 600;
+          text-decoration: none;
+        }
+
+        .overview-bars {
+          display: grid;
+          gap: 15px;
+        }
+
+        .overview-bar-copy {
+          align-items: center;
+          display: flex;
+          font-size: 11px;
+          justify-content: space-between;
+          margin-bottom: 7px;
+        }
+
+        .overview-bar-copy > span { color: var(--dim); }
+        .overview-bar-copy > b { color: var(--text); font-family: 'Space Mono', monospace; }
+        .overview-bar-copy small { color: var(--muted); font-size: 9px; font-weight: 400; }
+
+        .overview-bar-track {
+          background: var(--bg3);
+          border-radius: 999px;
+          height: 7px;
+          overflow: hidden;
+        }
+
+        .overview-bar-track i {
+          background: #8b8b8b;
+          border-radius: inherit;
+          display: block;
+          height: 100%;
+          min-width: 2px;
+        }
+
+        .overview-bar-track .tier-movimento { background: var(--green); }
+        .overview-bar-track .tier-aceleracao { background: var(--gold); }
+        .overview-bar-track .tier-autogoverno { background: #bb67cf; }
+
+        .overview-operation-list {
+          display: grid;
+          gap: 2px;
+        }
+
+        .overview-operation-list > div {
+          align-items: center;
+          border-bottom: 1px solid var(--line-soft);
+          display: flex;
+          justify-content: space-between;
+          padding: 11px 0;
+        }
+
+        .overview-operation-list > div:last-child { border-bottom: 0; }
+        .overview-operation-list span { color: var(--dim); font-size: 11px; }
+        .overview-operation-list b { color: var(--text); font-family: 'Space Mono', monospace; font-size: 14px; }
+        .overview-operation-list b.warning { color: var(--gold); }
+        .overview-operation-list b.danger { color: var(--red); }
+
+        .overview-turmas {
+          display: grid;
+          gap: 12px;
+        }
+
+        .overview-turma-row {
+          align-items: center;
+          display: grid;
+          gap: 10px;
+          grid-template-columns: minmax(72px, 120px) 1fr 28px;
+        }
+
+        .overview-turma-row > span {
+          color: var(--dim);
+          font-size: 10px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .overview-turma-row > div {
+          background: var(--bg3);
+          border-radius: 99px;
+          height: 6px;
+          overflow: hidden;
+        }
+
+        .overview-turma-row i {
+          background: linear-gradient(90deg, var(--blue), var(--green));
+          border-radius: inherit;
+          display: block;
+          height: 100%;
+        }
+
+        .overview-turma-row b {
+          color: var(--text);
+          font-family: 'Space Mono', monospace;
+          font-size: 11px;
+          text-align: right;
+        }
+
+        .overview-users {
+          display: grid;
+          gap: 2px;
+        }
+
+        .overview-user-row {
+          align-items: center;
+          border-bottom: 1px solid var(--line-soft);
+          display: grid;
+          gap: 9px;
+          grid-template-columns: 30px minmax(0, 1fr) auto auto;
+          padding: 8px 0;
+        }
+
+        .overview-user-row:last-child { border-bottom: 0; }
+
+        .overview-user-avatar {
+          align-items: center;
+          background: var(--green-dim);
+          border: 1px solid rgba(0, 200, 83, 0.2);
+          border-radius: 50%;
+          color: var(--green);
+          display: flex;
+          font-family: 'Space Mono', monospace;
+          font-size: 11px;
+          font-weight: 700;
+          height: 30px;
+          justify-content: center;
+          width: 30px;
+        }
+
+        .overview-user-copy { min-width: 0; }
+        .overview-user-copy strong, .overview-user-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .overview-user-copy strong { color: var(--text); font-size: 10px; }
+        .overview-user-copy span { color: var(--muted); font-size: 9px; margin-top: 2px; }
+        .overview-user-row .tier-badge { font-size: 8px; padding: 2px 7px; }
+        .overview-user-row .tier-icon { display: none; }
+        .overview-user-row time { color: var(--muted); font-size: 9px; }
+
+        .overview-updated {
+          color: var(--muted);
+          font-size: 9px;
+          text-align: right;
+        }
+
+        .overview-loading {
+          align-items: center;
+          color: var(--dim);
+          display: flex;
+          flex-direction: column;
+          font-size: 12px;
+          justify-content: center;
+          min-height: 260px;
+        }
+
+        .overview-error, .overview-empty {
+          color: var(--muted);
+          font-size: 11px;
+          padding: 24px;
+          text-align: center;
+        }
+
+        .overview-error button {
+          background: transparent;
+          border: 0;
+          color: var(--green);
+          cursor: pointer;
+          display: block;
+          font-family: inherit;
+          font-size: 11px;
+          margin: 10px auto 0;
+        }
+
+        @media (max-width: 1080px) {
+          .overview-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .overview-columns { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+          .overview-header { align-items: flex-start; flex-direction: column; gap: 14px; }
+          .overview-header .section-title { font-size: 24px; }
+          .overview-metrics-grid { grid-template-columns: 1fr; }
+          .overview-user-row { grid-template-columns: 30px minmax(0, 1fr) auto; }
+          .overview-user-row time { display: none; }
         }
 
         .section-header {

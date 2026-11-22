@@ -2607,3 +2607,10 @@ Implementado:
 - O schema-base `mavf-objectives.sql` e a migration incremental `scripts/migrate-mavf-objectives-admin-write-rls.sql` usam a mesma definição.
 - A migration foi aplicada em produção de forma idempotente e a policy foi confirmada em `pg_policies` com comando `INSERT` e role `authenticated`.
 - O teste real foi executado dentro de transação: um admin inseriu um objetivo para outro usuário, o `ROLLBACK` foi concluído e a conferência final confirmou zero linhas de QA persistidas.
+
+## Atualização 2026-11-21 — Métricas gerais no Admin
+
+- A antiga tela placeholder `Visão geral` em `/admin` foi substituída por um painel com base de alunos, taxa de ativação, crescimento em 7/30 dias, compras, movimentações e pendências operacionais.
+- O painel também apresenta distribuição por tier, principais turmas, indicadores dos últimos 30 dias e alunos recém-cadastrados, reutilizando `/api/admin/activity` em vez de duplicar consultas.
+- A consolidação da base foi isolada em `src/modules/admin/domain/admin-overview.js`, com testes para contagem, percentuais, exclusão de administradores e estados vazios.
+- Validação concluída com 134/134 testes, lint e build de produção com 164 páginas. O Browser in-app não estava disponível para inspeção autenticada nesta sessão.
