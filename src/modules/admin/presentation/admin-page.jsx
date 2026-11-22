@@ -198,10 +198,11 @@ export default function AdminPage() {
     };
 
     const updateStats = () => {
-      const total = allUsers.filter((u) => u.role !== 'admin').length;
-      const active = allUsers.filter((u) => u.status === 'active').length;
-      const pending = allUsers.filter((u) => u.status === 'pending').length;
-      const disabled = allUsers.filter((u) => u.status === 'disabled').length;
+      const students = allUsers.filter((u) => u.role !== 'admin');
+      const total = students.length;
+      const active = students.filter((u) => u.status === 'active').length;
+      const pending = students.filter((u) => u.status === 'pending').length;
+      const disabled = students.filter((u) => u.status === 'disabled').length;
 
       setText('stat-total', total);
       setText('stat-active', active);
@@ -238,7 +239,7 @@ export default function AdminPage() {
     };
 
     const renderPending = () => {
-      const users = allUsers.filter((u) => u.status === 'pending');
+      const users = allUsers.filter((u) => u.role !== 'admin' && u.status === 'pending');
       const el = document.getElementById('table-pending');
       if (!el) return;
 
