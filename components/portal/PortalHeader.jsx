@@ -14,7 +14,7 @@ export default function PortalHeader() {
           </span>
           <span>Finanças do Zero</span>
         </Link>
-        <nav className={styles.headerActions} aria-label="Acesso ao ZeroApp">
+        <nav className={styles.headerActions} aria-label="Acesso ao Finanças do Zero">
           <Link href="/?tab=login" className={styles.loginLink}>Entrar</Link>
           <Link href="/?tab=signup" className={styles.signupButton}>Cadastrar grátis</Link>
         </nav>

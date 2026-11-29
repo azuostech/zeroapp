@@ -21,9 +21,9 @@ export function welcomeLeadTemplate({ profile }) {
   const whatsappUrl = buildMentorshipWhatsappUrl();
 
   const content = `
-    <p class="greeting">Bem-vindo ao ZeroApp, ${nome}.</p>
+    <p class="greeting">Bem-vindo ao Finanças do Zero, ${nome}.</p>
     <p class="intro">
-      O ZeroApp e o seu ecossistema para organizar as financas, estudar conteudos livres e dar os primeiros passos
+      O Financas do Zero e o seu ecossistema para organizar as financas, estudar conteudos livres e dar os primeiros passos
       no metodo Financas do Zero.
     </p>
     <p class="intro">
@@ -59,11 +59,11 @@ export function welcomeLeadTemplate({ profile }) {
   `;
 
   return {
-    subject: `${nome}, seja bem-vindo ao ZeroApp`,
+    subject: `${nome}, seja bem-vindo ao Finanças do Zero`,
     html: baseTemplate({
-      preheader: 'Seu acesso inicial ao ZeroApp foi criado. Comece pelas financas e conteudos livres.',
+      preheader: 'Seu acesso inicial ao Financas do Zero foi criado. Comece pelas financas e conteudos livres.',
       content,
-      footerText: 'Voce recebe este email porque criou uma conta no ZeroApp.'
+      footerText: 'Voce recebe este email porque criou uma conta no Financas do Zero.'
     })
   };
 }

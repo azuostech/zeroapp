@@ -28,12 +28,18 @@
 
 **Risco: baixo.** Não toca em lógica, só em nome/identidade visual.
 
-- [x] Desenhar os SVGs da logo (`public/brand/*.svg` — 9 arquivos: ícone normal, maskable, mono, lockup horizontal claro/escuro, lockup empilhado claro/escuro, wordmark claro/escuro). **Já feito.**
-- [ ] Trocar `name`/`short_name`/`description` no `public/manifest.json`.
-- [ ] Trocar `<title>` e metadata (`app/layout.js`) de "ZeroApp" para "Finanças do Zero".
-- [ ] Gerar os PNGs de ícone (192/512/maskable/apple-touch-icon) a partir dos novos SVGs, substituindo os arquivos em `public/icons/`.
-- [ ] Varrer textos visíveis "ZeroApp" na UI (headers, emails, rodapés) — ainda não mapeado exaustivamente, precisa de um grep dedicado nesta fase.
-- [ ] Decidir se `package.json` (`name: "zeroapp-framework"`) e nomes internos de variável/arquivo mudam também, ou só a marca pública (recomendo só a marca pública nesta fase — renomear identificadores internos é risco desnecessário sem benefício pro usuário).
+- [x] Desenhar os SVGs da logo (`public/brand/*.svg` — 9 arquivos: ícone normal, maskable, mono, lockup horizontal claro/escuro, lockup empilhado claro/escuro, wordmark claro/escuro). **Feito.**
+- [x] Trocar `name`/`short_name` no `public/manifest.json`. **Feito.**
+- [x] Trocar `<title>`, `applicationName`, `appleWebApp.title` e a meta `apple-mobile-web-app-title` (`app/layout.js`) de "ZeroApp" para "Finanças do Zero". **Feito.**
+- [x] Varrer textos visíveis "ZeroApp" na UI — **feito**: ~38 arquivos revisados um a um (grep completo), texto de usuário trocado em 25 deles (páginas, componentes, templates de e-mail, push notification, service worker, disclaimer de investimentos, log de atividade admin, metadado do XLSX exportado, README). Teste `access-emails.test.js` atualizado em conjunto (3 asserts que checavam o texto antigo). Lint + 132 testes + build de produção passaram depois da varredura.
+  - **Decisão de escopo, não alterado de propósito:** nomes de arquivo (`zeroapp-access.js`, `logo-zeroapp-light.png`), identificadores internos (`clearZeroAppClientStorage`, `ZEROAPP_KIWIFY_PRODUCT_ID`, `IRC_ZEROAPP_LESSON_PATH`), chaves de storage, comentários em scripts SQL já aplicados em produção, docs internos (`docs/*.md`) e o teste que reproduz o `product_name` real vindo do webhook da Kiwify (`kiwify-event.test.js`) — nenhum desses é visível pro usuário, e mudar exigiria risco (quebra de import, dado de teste que não reflete mais a Kiwify de verdade) sem ganho nenhum pro rebranding.
+- [x] Gerar os PNGs de ícone (192/512 maskable + apple-touch-icon 180, variantes light e dark) a partir do `fz-icon-maskable.svg`, via `sharp` (rasteriza SVG nativamente neste ambiente). **Feito** — substituiu os 6 arquivos em `public/icons/` mantendo nome/tamanho/formato idênticos aos anteriores (apple-icon sem canal alfa, como a Apple recomenda). Conferido visualmente (screenshot) antes de validar.
+- [x] Trocar `public/logo-zeroapp-light.png` (logo inline 1000×1000 usada em headers/telas) pelo novo ícone "FZ", mesma resolução e formato do arquivo anterior. **Feito**, conferido visualmente.
+- [x] Decidido: `package.json` (`name: "zeroapp-framework"`) e identificadores internos **não mudam** nesta fase — só a marca pública.
+- [x] Os arquivos `logoZeroApp.png`/`logoZeroApp.svg`/`logoZeroAppBranco.png` na raiz do repo foram checados e **não são referenciados em lugar nenhum do código** (órfãos) — deixados como estão, fora de escopo.
+- [x] `RESEND_FROM_NAME` atualizada na Vercel via CLI (autorizado pelo Jackson) para "Finanças do Zero", nos ambientes Production e Preview, mantendo o mesmo tipo (Config) que já era usado. **Só aplica em produção no próximo deploy** — deployments já rodando não pegam a mudança até redeploy.
+
+**Fase 0 completa.**
 - **Aviso de produto:** usuários que já instalaram o PWA mantêm o ícone/nome antigo até reinstalar — mudar o manifest não re-nomeia atalhos já criados.
 
 ## Fase 1 — Tokens de tipografia + ícones (fundação, sem mudar nenhuma tela ainda)

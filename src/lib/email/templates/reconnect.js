@@ -22,7 +22,7 @@ export function reconnectTemplate({ profile, diasSemAcesso, coinsTotal, faseName
   const content = `
     <p class="greeting">Sumiu do radar... 👀</p>
     <p class="intro">
-      ${nome}, faz ${Number(diasSemAcesso || 0)} dias que voce nao abre o ZeroApp.
+      ${nome}, faz ${Number(diasSemAcesso || 0)} dias que voce nao abre o Financas do Zero.
       Nao vim cobrar — vim perguntar: o que aconteceu?
     </p>
     <p class="intro">
@@ -36,7 +36,7 @@ export function reconnectTemplate({ profile, diasSemAcesso, coinsTotal, faseName
 
     <div class="cta-box">
       <p class="cta-text">Sem pressao. So registra uma coisa hoje.</p>
-      <a class="cta-btn" href="${siteUrl}">Voltar para o ZeroApp →</a>
+      <a class="cta-btn" href="${siteUrl}">Voltar para o Financas do Zero →</a>
     </div>
 
     <div class="assinatura">

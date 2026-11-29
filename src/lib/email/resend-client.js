@@ -15,7 +15,7 @@ export function getResendClient() {
   return resendClient;
 }
 
-const fromName = process.env.RESEND_FROM_NAME || 'ZeroApp';
+const fromName = process.env.RESEND_FROM_NAME || 'Finanças do Zero';
 const fromEmail = process.env.RESEND_FROM_EMAIL || 'zeroapp@zeroapp.tech';
 
 export const EMAIL_FROM = `${fromName} <${fromEmail}>`;

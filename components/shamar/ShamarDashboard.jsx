@@ -64,7 +64,7 @@ export function ShamarDashboard() {
           <span>🛡️</span>
           <div>
             <h2>O que é o SHAMAR?</h2>
-            <p>No ZeroApp, SHAMAR é o compromisso de guardar uma parte do presente para proteger suas escolhas futuras. Um passo de cada vez, no seu ritmo.</p>
+            <p>No Finanças do Zero, SHAMAR é o compromisso de guardar uma parte do presente para proteger suas escolhas futuras. Um passo de cada vez, no seu ritmo.</p>
           </div>
         </section>
         <ShamarCard title="Como funciona">

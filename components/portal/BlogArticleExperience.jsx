@@ -91,7 +91,7 @@ export default function BlogArticleExperience({ article, programId, previousArti
           </div>
         ) : (
           <div className={styles.articleGuestNotice}>
-            <span>Entre no ZeroApp para marcar como lida e participar dos comentários.</span>
+            <span>Entre no Finanças do Zero para marcar como lida e participar dos comentários.</span>
             <Link href={`/?tab=login&next=${encodeURIComponent(`/portal/${programId}/artigos/${article.id}`)}`}>
               Entrar
             </Link>

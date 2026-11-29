@@ -20,15 +20,15 @@ export function ircReportReadyEmail({ name }) {
     <p class="greeting">${firstName}, sua análise está pronta.</p>
     <p class="intro">
       Cruzei tudo o que você revelou ao longo do Diagnóstico Completo. O resultado está anexado em PDF
-      e continuará disponível com segurança na sua conta ZeroApp.
+      e continuará disponível com segurança na sua conta Finanças do Zero.
     </p>
     <div class="cta-box">
-      <p class="cta-text">Seu relatório permanece dentro da sua conta ZeroApp.</p>
-      <a class="cta-btn" href="${siteUrl}/diagnostico-completo">VISUALIZAR NO ZEROAPP</a>
+      <p class="cta-text">Seu relatório permanece dentro da sua conta Finanças do Zero.</p>
+      <a class="cta-btn" href="${siteUrl}/diagnostico-completo">VISUALIZAR NO FINANÇAS DO ZERO</a>
     </div>
     <div class="highlight">
       <div class="hl-label">Seu próximo passo</div>
-      <div class="hl-value" style="font-size:20px;font-family:inherit">Organize seu mês no ZeroApp</div>
+      <div class="hl-value" style="font-size:20px;font-family:inherit">Organize seu mês no Finanças do Zero</div>
       <div class="hl-sub" style="font-size:13px;line-height:1.6">${escapeHtml(IRC_NEXT_STEPS_TEXT)}</div>
     </div>
     <div class="cta-box">
@@ -46,7 +46,7 @@ export function ircReportReadyEmail({ name }) {
     html: baseTemplate({
       preheader: 'Seu relatório personalizado está pronto e anexado neste e-mail.',
       content,
-      footerText: 'Seu relatório também permanece disponível na sua conta ZeroApp.'
+      footerText: 'Seu relatório também permanece disponível na sua conta Finanças do Zero.'
     })
   };
 }

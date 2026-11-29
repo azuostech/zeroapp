@@ -12,19 +12,19 @@ function sanitizePhone(value) {
 
 export function buildWhatsappUrl(message, whatsappNumber = WHATSAPP_NUMBER) {
   const sanitizedNumber = sanitizePhone(whatsappNumber);
-  const encodedMessage = encodeURIComponent(String(message || 'Ola! Quero saber mais sobre o ZeroApp.'));
+  const encodedMessage = encodeURIComponent(String(message || 'Ola! Quero saber mais sobre o Financas do Zero.'));
   const baseUrl = sanitizedNumber ? `https://wa.me/${sanitizedNumber}` : 'https://wa.me/';
   return `${baseUrl}?text=${encodedMessage}`;
 }
 
 export function buildMentorshipWhatsappUrl() {
   return buildWhatsappUrl(
-    'Ola! Estou no ZeroApp e quero falar com um atendente sobre a mentoria e os proximos passos.'
+    'Ola! Estou no Financas do Zero e quero falar com um atendente sobre a mentoria e os proximos passos.'
   );
 }
 
 export function buildRestrictedAccessWhatsappUrl() {
   return buildWhatsappUrl(
-    `Ola! Vi o acesso basico do ZeroApp por ${BASIC_ACCESS_PRICE_LABEL} e quero tirar uma duvida.`
+    `Ola! Vi o acesso basico do Financas do Zero por ${BASIC_ACCESS_PRICE_LABEL} e quero tirar uma duvida.`
   );
 }

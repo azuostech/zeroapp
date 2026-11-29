@@ -6,4 +6,4 @@ export const IRC_ZEROAPP_LESSON_PATH = `/conteudo/${IRC_ZEROAPP_PROGRAM_ID}/${IR
 
 export const IRC_NEXT_STEPS_TITLE = 'Agora transforme o diagnóstico em organização';
 export const IRC_NEXT_STEPS_TEXT =
-  'Entre no ZeroApp e assista à aula “Como usar a Planilha Financeira”. Depois, lance as contas previstas do mês para começar sua organização financeira com clareza.';
+  'Entre no Finanças do Zero e assista à aula “Como usar a Planilha Financeira”. Depois, lance as contas previstas do mês para começar sua organização financeira com clareza.';

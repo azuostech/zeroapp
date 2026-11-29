@@ -18,15 +18,15 @@ export function ircAccessEmail({ name, inviteUrl, isNewUser }) {
   const siteUrl = String(process.env.NEXT_PUBLIC_SITE_URL || 'https://zeroapp.tech').replace(/\/+$/, '');
   const onboardingUrl = `${siteUrl}/obrigadoquiz`;
   const intro = isNewUser
-    ? 'Seu pagamento foi confirmado e sua conta no ZeroApp já foi criada automaticamente. Você não precisa fazer outro cadastro.'
-    : 'Seu pagamento foi confirmado e o Diagnóstico Completo foi liberado na conta ZeroApp que você já possui.';
+    ? 'Seu pagamento foi confirmado e sua conta no Finanças do Zero já foi criada automaticamente. Você não precisa fazer outro cadastro.'
+    : 'Seu pagamento foi confirmado e o Diagnóstico Completo foi liberado na conta Finanças do Zero que você já possui.';
 
   const content = `
     <p class="greeting">${nome}, seu Diagnóstico Completo está liberado.</p>
     <p class="intro">${intro}</p>
     <div class="highlight">
       <div class="hl-label">Produto</div>
-      <div class="hl-value">Diagnóstico Completo + ZeroApp</div>
+      <div class="hl-value">Diagnóstico Completo + Finanças do Zero</div>
       <div class="hl-sub">Acesso confirmado com segurança.</div>
     </div>
     <div class="cta-box">
@@ -50,9 +50,9 @@ export function ircAccessEmail({ name, inviteUrl, isNewUser }) {
   return {
     subject: `${nome}, próximos passos do seu Diagnóstico Completo`,
     html: baseTemplate({
-      preheader: 'Pagamento confirmado. Veja como acessar o ZeroApp e fazer seu diagnóstico.',
+      preheader: 'Pagamento confirmado. Veja como acessar o Finanças do Zero e fazer seu diagnóstico.',
       content,
-      footerText: 'Você recebe este e-mail porque adquiriu o Diagnóstico Completo + ZeroApp.'
+      footerText: 'Você recebe este e-mail porque adquiriu o Diagnóstico Completo + Finanças do Zero.'
     })
   };
 }

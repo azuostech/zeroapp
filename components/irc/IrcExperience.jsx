@@ -218,12 +218,12 @@ export default function IrcExperience() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link className={styles.logoLink} href={IRC_APP_PATH} aria-label="Voltar ao início do ZeroApp">
-          <Image src="/logo-zeroapp-light.png" alt="ZeroApp" width={42} height={42} priority />
+        <Link className={styles.logoLink} href={IRC_APP_PATH} aria-label="Voltar ao início do Finanças do Zero">
+          <Image src="/logo-zeroapp-light.png" alt="Finanças do Zero" width={42} height={42} priority />
         </Link>
         <div>
           <strong>Diagnóstico Completo</strong>
-          <span>Dentro do ZeroApp · Finanças do Zero</span>
+          <span>Dentro do Finanças do Zero</span>
         </div>
         <div className={styles.progressLabel}>{Math.min(payload.total_steps, completedSteps + (phase === 'questions' ? 1 : 0))} de {payload.total_steps}</div>
         <div className={styles.progressTrack}><div style={{ width: `${(completedSteps / payload.total_steps) * 100}%` }} /></div>

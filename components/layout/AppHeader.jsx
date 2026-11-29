@@ -145,7 +145,7 @@ export default function AppHeader({ initialProfile = null }) {
     <header className="app-header">
       <div className="header-content">
         <Link href="/app" className="header-logo" aria-label="Ir para início do app">
-          <Image src={logoSrc} alt="Logo ZeroApp" width={36} height={36} priority className="header-logo-img" />
+          <Image src={logoSrc} alt="Logo Finanças do Zero" width={36} height={36} priority className="header-logo-img" />
           <span className="header-logo-text">{firstName}</span>
         </Link>
 

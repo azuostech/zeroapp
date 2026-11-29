@@ -5,7 +5,7 @@ import { IRC_DIAGNOSTIC_PATH } from '@/src/modules/irc/domain/irc-next-steps';
 
 export const metadata = {
   title: 'Próximos passos | Finanças do Zero',
-  description: 'Seu acesso ao Diagnóstico Completo e ao ZeroApp está sendo preparado.'
+  description: 'Seu acesso ao Diagnóstico Completo e ao Finanças do Zero está sendo preparado.'
 };
 
 const LOGIN_PATH = `/?next=${encodeURIComponent(IRC_DIAGNOSTIC_PATH)}`;
@@ -78,7 +78,7 @@ export default function ObrigadoQuizPage() {
                     <div className={styles.infoBox}>
                       <KeyRound size={20} aria-hidden="true" />
                       <p>
-                        Se você já usa o ZeroApp, mantenha sua senha atual. Se é seu primeiro acesso ou
+                        Se você já usa o Finanças do Zero, mantenha sua senha atual. Se é seu primeiro acesso ou
                         não sabe a senha, use “Criar ou redefinir minha senha”.
                       </p>
                     </div>
@@ -106,7 +106,7 @@ export default function ObrigadoQuizPage() {
                     <div className={styles.infoBox}>
                       <LockKeyhole size={20} aria-hidden="true" />
                       <p>
-                        O ZeroApp confirma seu pagamento com segurança antes de liberar o diagnóstico.
+                        O Finanças do Zero confirma seu pagamento com segurança antes de liberar o diagnóstico.
                         Você não precisará preencher seus dados novamente.
                       </p>
                     </div>
@@ -121,15 +121,15 @@ export default function ObrigadoQuizPage() {
                   <span className={styles.stepNumber}>3</span>
                   <div className={styles.stepContent}>
                     <span className={styles.stepLabel}>Depois do diagnóstico</span>
-                    <h2>Receba sua análise e continue no ZeroApp</h2>
+                    <h2>Receba sua análise e continue no Finanças do Zero</h2>
                     <p>
                       Depois da última resposta, sua análise personalizada será gerada e ficará
-                      disponível dentro do ZeroApp. Em seguida, você será direcionado para a aula de
+                      disponível dentro do Finanças do Zero. Em seguida, você será direcionado para a aula de
                       uso da Planilha Financeira e começará a organizar o mês.
                     </p>
                     <div className={styles.reportSummary}>
                       <FileText size={22} aria-hidden="true" />
-                      <span>Relatório, ZeroApp e aula prática da Planilha Financeira no mesmo fluxo.</span>
+                      <span>Relatório, Finanças do Zero e aula prática da Planilha Financeira no mesmo fluxo.</span>
                     </div>
                   </div>
                 </li>

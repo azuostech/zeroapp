@@ -6,7 +6,7 @@ export function baseTemplate({ preheader, content, footerText = 'Voce recebe est
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZeroApp</title>
+<title>Finanças do Zero</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, 'Segoe UI', sans-serif; background: #f5f5f5; }
@@ -59,7 +59,7 @@ export function baseTemplate({ preheader, content, footerText = 'Voce recebe est
     </div>
     <div class="footer">
       ${footerText}<br>
-      <a href="${siteUrl}">Abrir ZeroApp</a>
+      <a href="${siteUrl}">Abrir Finanças do Zero</a>
       &nbsp;·&nbsp;
       <a href="${siteUrl}/perfil">Gerenciar preferencias</a>
     </div>

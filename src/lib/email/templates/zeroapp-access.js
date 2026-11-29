@@ -21,19 +21,19 @@ export function zeroAppAccessEmail({ name, email, passwordSetupUrl = '' }) {
   const isNewUser = Boolean(passwordSetupUrl);
 
   const content = `
-    <p class="greeting">${nome}, seu acesso ao ZeroApp está liberado.</p>
+    <p class="greeting">${nome}, seu acesso ao Finanças do Zero está liberado.</p>
     <p class="intro">
       Seu pagamento foi confirmado. Acesse usando o mesmo e-mail informado na compra.
     </p>
     <div class="highlight">
       <div class="hl-label">Seus dados de acesso</div>
       <div class="hl-value">${buyerEmail}</div>
-      <div class="hl-sub">${isNewUser ? 'Crie sua senha pessoal no botão abaixo.' : 'Use a senha que você já cadastrou no ZeroApp.'}</div>
+      <div class="hl-sub">${isNewUser ? 'Crie sua senha pessoal no botão abaixo.' : 'Use a senha que você já cadastrou no Finanças do Zero.'}</div>
     </div>
     <div class="cta-box">
       <p class="cta-text">${isNewUser ? 'O link é pessoal e possui prazo de validade.' : 'Seu acesso existente foi atualizado após a compra.'}</p>
       <a class="cta-btn" href="${escapeHtml(isNewUser ? passwordSetupUrl : loginUrl)}">
-        ${isNewUser ? 'DEFINIR MINHA SENHA' : 'ENTRAR NO ZEROAPP'}
+        ${isNewUser ? 'DEFINIR MINHA SENHA' : 'ENTRAR NO FINANÇAS DO ZERO'}
       </a>
     </div>
     ${isNewUser ? `<p class="intro">Depois de definir sua senha, entre em <a href="${escapeHtml(loginUrl)}" style="color:#00C853;font-weight:800">${escapeHtml(loginUrl)}</a>.</p>` : ''}
@@ -46,11 +46,11 @@ export function zeroAppAccessEmail({ name, email, passwordSetupUrl = '' }) {
   `;
 
   return {
-    subject: `${nome}, seus dados de acesso ao ZeroApp`,
+    subject: `${nome}, seus dados de acesso ao Finanças do Zero`,
     html: baseTemplate({
-      preheader: 'Pagamento confirmado. Seu acesso ao ZeroApp está liberado.',
+      preheader: 'Pagamento confirmado. Seu acesso ao Finanças do Zero está liberado.',
       content,
-      footerText: 'Você recebe este e-mail porque adquiriu o ZeroApp.'
+      footerText: 'Você recebe este e-mail porque adquiriu o Finanças do Zero.'
     })
   };
 }

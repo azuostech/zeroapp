@@ -37,8 +37,8 @@ export function workshopAccessGrantedTemplate({ profile }) {
     </div>
 
     <div class="cta-box">
-      <p class="cta-text">Entre no ZeroApp e continue sua jornada pelo painel principal.</p>
-      <a class="cta-btn" href="${siteUrl}/app">Abrir ZeroApp</a>
+      <p class="cta-text">Entre no Finanças do Zero e continue sua jornada pelo painel principal.</p>
+      <a class="cta-btn" href="${siteUrl}/app">Abrir Finanças do Zero</a>
     </div>
 
     <p class="intro">
@@ -56,9 +56,9 @@ export function workshopAccessGrantedTemplate({ profile }) {
   return {
     subject: `${nome}, seu acesso Workshop foi liberado`,
     html: baseTemplate({
-      preheader: 'Pagamento confirmado. Seu acesso Workshop ja esta ativo no ZeroApp.',
+      preheader: 'Pagamento confirmado. Seu acesso Workshop ja esta ativo no Financas do Zero.',
       content,
-      footerText: 'Voce recebe este email porque seu pagamento do Acesso Basico ZeroApp foi confirmado.'
+      footerText: 'Voce recebe este email porque seu pagamento do Acesso Basico Financas do Zero foi confirmado.'
     })
   };
 }

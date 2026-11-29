@@ -45,7 +45,7 @@ export async function sendPushToUser(userId, { title, body, url = '/' }) {
   }
 
   const payload = JSON.stringify({
-    title: title || 'ZeroApp',
+    title: title || 'Finanças do Zero',
     body: body || '',
     url
   });

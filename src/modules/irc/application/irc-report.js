@@ -42,7 +42,7 @@ Entregue 2 a 3 movimentos concretos, nomeando a crença contrariada.
 
 **8. Fechamento + convite**
 Reconheça que o relatório é o primeiro passo. Oriente explicitamente a pessoa a
-entrar no ZeroApp, assistir à aula "Como usar a Planilha Financeira" e lançar as
+entrar no Finanças do Zero, assistir à aula "Como usar a Planilha Financeira" e lançar as
 contas previstas do mês. Depois disso, mencione a Aula de Imersão ou a Mentoria
 Finanças do Zero como continuidade opcional, sem urgência artificial.
 

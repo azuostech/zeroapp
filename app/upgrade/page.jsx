@@ -8,7 +8,7 @@ import { createServerSupabase } from '@/src/lib/supabase/server';
 import styles from './upgrade.module.css';
 
 export const metadata = {
-  title: 'Acesso exclusivo — ZeroApp',
+  title: 'Acesso exclusivo — Finanças do Zero',
   description: 'Conheça o Workshop Finanças do Zero e desbloqueie a experiência completa.'
 };
 
@@ -27,7 +27,7 @@ export default async function UpgradePage() {
   if (!data?.user) redirect('/?next=/upgrade');
 
   const workshopUrl = buildWhatsappUrl(
-    'Olá! Estou no ZeroApp e quero conhecer o Workshop Finanças do Zero para liberar os 6 Blocos Financeiros.'
+    'Olá! Estou no app Finanças do Zero e quero conhecer o Workshop Finanças do Zero para liberar os 6 Blocos Financeiros.'
   );
 
   return (

@@ -341,7 +341,7 @@ export default function LoginPage() {
 
       <div className="card">
         <div className="brand">
-          <Image className="brand-logo" src={logoSrc} alt="Logo ZeroApp" width={124} height={124} priority />
+          <Image className="brand-logo" src={logoSrc} alt="Logo Finanças do Zero" width={124} height={124} priority />
         </div>
 
         <div className="form-box">

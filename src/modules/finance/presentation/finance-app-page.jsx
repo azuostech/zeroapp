@@ -1846,7 +1846,7 @@ export default function FinanceAppPage({
 
       <header className="header" style={{ display: 'none' }} id="app-header">
         <div className="header-brand">
-          <Image className="brand-logo" src={logoSrc} alt="Logo ZeroApp" width={28} height={28} />
+          <Image className="brand-logo" src={logoSrc} alt="Logo Finanças do Zero" width={28} height={28} />
           <div>
             <div className="brand-name">Jackson Souza</div>
             <div className="brand-sub">Finanças do Zero</div>

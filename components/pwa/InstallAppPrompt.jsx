@@ -77,12 +77,12 @@ export default function InstallAppPrompt() {
       : 'Como instalar no celular';
 
   return (
-    <section className="install-card" aria-label="Instalar ZeroApp no celular">
+    <section className="install-card" aria-label="Instalar Finanças do Zero no celular">
       <div className="install-copy">
         <span className="install-icon" aria-hidden="true">↧</span>
         <div>
           <strong>Use como aplicativo</strong>
-          <p>Adicione o ZeroApp à tela inicial. Não precisa baixar pela loja.</p>
+          <p>Adicione o Finanças do Zero à tela inicial. Não precisa baixar pela loja.</p>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export default function InstallAppPrompt() {
             <ol>
               <li>Abra o menu do navegador (⋮).</li>
               <li>Toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
-              <li>Confirme para criar o ícone do ZeroApp.</li>
+              <li>Confirme para criar o ícone do Finanças do Zero.</li>
             </ol>
           )}
         </div>

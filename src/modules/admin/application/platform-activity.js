@@ -71,7 +71,7 @@ export function buildPlatformActivity({
       category: 'user',
       type: 'user.signup',
       title: 'Novo cadastro',
-      detail: `${displayName(profile)} entrou no ZeroApp como ${profile.tier || 'DESPERTAR'}.`,
+      detail: `${displayName(profile)} entrou no Finanças do Zero como ${profile.tier || 'DESPERTAR'}.`,
       occurredAt: profile.created_at,
       profile,
       href: hrefFor(profile.id),

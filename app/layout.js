@@ -54,9 +54,9 @@ const IOS_SPLASH_SCREENS = [
 ];
 
 export const metadata = {
-  title: 'ZeroApp - Finanças do Zero',
+  title: 'Finanças do Zero',
   description: 'Organize suas finanças com gamificação e método prático dos 6 blocos',
-  applicationName: 'ZeroApp',
+  applicationName: 'Finanças do Zero',
   manifest: `/manifest.json?v=${ICON_VERSION}`,
   icons: {
     icon: [{ url: ICON_192_LIGHT, sizes: '192x192', type: 'image/png' }, { url: ICON_512_LIGHT, sizes: '512x512', type: 'image/png' }],
@@ -65,7 +65,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'ZeroApp'
+    title: 'Finanças do Zero'
   }
 };
 
@@ -92,7 +92,7 @@ export default function RootLayout({ children }) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="ZeroApp" />
+        <meta name="apple-mobile-web-app-title" content="Finanças do Zero" />
         <meta name="msapplication-TileColor" content="#00C853" />
         <meta name="msapplication-TileImage" content={ICON_512_LIGHT} id="theme-ms-tile" />
         <link rel="icon" href={ICON_192_LIGHT} sizes="192x192" type="image/png" id="theme-favicon" />

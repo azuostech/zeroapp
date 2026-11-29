@@ -1,4 +1,4 @@
-# ZeroApp (Next.js)
+# Finanças do Zero (Next.js)
 
 Plataforma **Finanças do Zero** migrada para arquitetura Next.js (App Router), com APIs internas e proteção de rotas no servidor.
 

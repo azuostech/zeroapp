@@ -36,7 +36,7 @@ export default function RestrictedAccessModal({ isOpen, onClose }) {
         <div className="sheet-handle" />
         <div className="lock-icon" aria-hidden="true">🔒</div>
         <p className="eyebrow">Ambiente restrito para alunos</p>
-        <h2 id="restricted-title">Libere sua jornada no ZeroApp</h2>
+        <h2 id="restricted-title">Libere sua jornada no Finanças do Zero</h2>
         <p className="intro">
           {SHAMAR_ENABLED ? (
             <>Este espaço é exclusivo para alunos. Com o Acesso Básico, você entra na Imersão Finanças do Zero,

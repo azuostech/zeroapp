@@ -9,7 +9,7 @@ self.addEventListener('push', (event) => {
     payload = event.data.json();
   } catch (_) {
     payload = {
-      title: 'ZeroApp',
+      title: 'Finanças do Zero',
       body: event.data.text() || ''
     };
   }
@@ -22,7 +22,7 @@ self.addEventListener('push', (event) => {
     vibrate: [200, 100, 200]
   };
 
-  event.waitUntil(self.registration.showNotification(payload.title || 'ZeroApp', options));
+  event.waitUntil(self.registration.showNotification(payload.title || 'Finanças do Zero', options));
 });
 
 self.addEventListener('notificationclick', (event) => {

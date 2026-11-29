@@ -100,7 +100,7 @@ export function monthlyReportTemplate(dados) {
 
     <div class="cta-box">
       <p class="cta-text">O proximo mes comeca agora. Abra o app e registre o primeiro lancamento.</p>
-      <a class="cta-btn" href="${siteUrl}">Abrir o ZeroApp →</a>
+      <a class="cta-btn" href="${siteUrl}">Abrir o Finanças do Zero →</a>
     </div>
 
     <div class="assinatura">

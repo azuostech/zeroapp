@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('e-mails de acesso pós-compra', () => {
-  it('envia novo cliente do ZeroApp para definir a senha e informa o e-mail de acesso', () => {
+  it('envia novo cliente do Finanças do Zero para definir a senha e informa o e-mail de acesso', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'https://zeroapp.tech';
     const template = zeroAppAccessEmail({
       name: 'Ana Souza',
@@ -18,18 +18,18 @@ describe('e-mails de acesso pós-compra', () => {
       passwordSetupUrl: 'https://auth.example.com/setup'
     });
 
-    expect(template.subject).toContain('dados de acesso ao ZeroApp');
+    expect(template.subject).toContain('dados de acesso ao Finanças do Zero');
     expect(template.html).toContain('ana@example.com');
     expect(template.html).toContain('https://auth.example.com/setup');
     expect(template.html).toContain('DEFINIR MINHA SENHA');
   });
 
-  it('envia cliente existente do ZeroApp para o login', () => {
+  it('envia cliente existente do Finanças do Zero para o login', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'https://zeroapp.tech';
     const template = zeroAppAccessEmail({ name: 'Ana', email: 'ana@example.com' });
 
     expect(template.html).toContain('https://zeroapp.tech/');
-    expect(template.html).toContain('ENTRAR NO ZEROAPP');
+    expect(template.html).toContain('ENTRAR NO FINANÇAS DO ZERO');
     expect(template.html).not.toContain('DEFINIR MINHA SENHA');
   });
 
@@ -47,11 +47,11 @@ describe('e-mails de acesso pós-compra', () => {
     expect(template.html.indexOf('/obrigadoquiz')).toBeLessThan(template.html.indexOf('https://auth.example.com/setup'));
   });
 
-  it('leva do relatório para a aula da Planilha Financeira dentro do ZeroApp', () => {
+  it('leva do relatório para a aula da Planilha Financeira dentro do Finanças do Zero', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'https://zeroapp.tech';
     const template = ircReportReadyEmail({ name: 'Ana' });
 
-    expect(template.html).toContain('VISUALIZAR NO ZEROAPP');
+    expect(template.html).toContain('VISUALIZAR NO FINANÇAS DO ZERO');
     expect(template.html).toContain('ASSISTIR À AULA DA PLANILHA');
     expect(template.html).toContain('/conteudo/30dcaf91-2aca-4e2f-a68c-1d2ebf68a189/b60cb1e3-9e76-42e8-910d-c209f46a246a');
   });

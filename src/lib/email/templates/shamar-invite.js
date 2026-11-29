@@ -27,7 +27,7 @@ export function shamarInviteTemplate({ inviterName, mode, acceptUrl }) {
       alguem para lembrar do compromisso, celebrar pequenos avancos e manter a constancia viva.
     </p>
     <p class="intro">
-      Por isso, ${nome} abriu um convite para voce participar de um <strong>${modalidade}</strong> no ZeroApp.
+      Por isso, ${nome} abriu um convite para voce participar de um <strong>${modalidade}</strong> no Financas do Zero.
       Cada pessoa cuida do proprio tabuleiro, dos proprios aportes e dos proprios quadrinhos.
       O grupo aparece apenas para somar forcas e enxergar o patrimonio sendo construido em conjunto.
     </p>
@@ -35,7 +35,7 @@ export function shamarInviteTemplate({ inviterName, mode, acceptUrl }) {
     <div class="highlight">
       <div class="hl-label">Como funciona</div>
       <div class="hl-sub">
-        Voce cria sua conta, aguarda a aprovacao no ZeroApp e aceita o convite. Depois disso,
+        Voce cria sua conta, aguarda a aprovacao no Financas do Zero e aceita o convite. Depois disso,
         seu SHAMAR aparece para voce acompanhar sua propria jornada.
       </div>
     </div>
