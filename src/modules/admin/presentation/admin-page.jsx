@@ -888,7 +888,7 @@ export default function AdminPage() {
         :global(body) {
           background: var(--bg);
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           min-height: 100vh;
         }
 
@@ -936,7 +936,7 @@ export default function AdminPage() {
         }
 
         .header-title {
-          font-family: 'Playfair Display', serif;
+          font-family: var(--font-display);
           font-size: 16px;
         }
 
@@ -948,7 +948,7 @@ export default function AdminPage() {
           font-size: 12px;
           padding: 7px 14px;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           transition: all 0.15s;
         }
 
@@ -1102,7 +1102,7 @@ export default function AdminPage() {
         }
 
         .section-title {
-          font-family: 'Playfair Display', serif;
+          font-family: var(--font-display);
           font-size: 18px;
         }
 
@@ -1111,7 +1111,7 @@ export default function AdminPage() {
           border: 1px solid var(--border);
           border-radius: 8px;
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 12px;
           padding: 8px 14px;
           outline: none;
@@ -1299,7 +1299,7 @@ export default function AdminPage() {
           font-weight: 600;
           padding: 6px 12px;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           transition: all 0.15s;
           white-space: nowrap;
           text-decoration: none;
@@ -1488,7 +1488,7 @@ export default function AdminPage() {
         }
 
         .modal-title {
-          font-family: 'Playfair Display', serif;
+          font-family: var(--font-display);
           font-size: 18px;
         }
 
@@ -1599,7 +1599,7 @@ export default function AdminPage() {
           border: 1px solid var(--border);
           border-radius: 10px;
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 13px;
           padding: 10px 12px;
           outline: none;
@@ -1708,7 +1708,7 @@ export default function AdminPage() {
           font-weight: 700;
           padding: 10px 14px;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           transition: all 0.15s;
         }
 
@@ -1753,7 +1753,7 @@ export default function AdminPage() {
           font-size: 11px;
           padding: 6px 12px;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           transition: all 0.15s;
         }
 

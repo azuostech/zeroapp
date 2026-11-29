@@ -53,11 +53,21 @@
   --bg-hover: #F0F7F0;
 
   /* Textos */
-  --text: #1A1A1A;
-  --text2: #555555;
-  --text3: #999999;
+  --text: #002C63;
+  --text2: #666E7A;
+  --text3: #8A94A0;
   --text-on-green: #FFFFFF;
-  --text-on-card: #1A1A1A;
+  --text-on-card: #002C63;
+  --value-strong: #001560;
+  --link: #0063DE;
+
+  /* Escala de tamanho de texto */
+  --text-2xs: 10px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 18px;
 
   /* Bordas */
   --border: #E8E8E8;
@@ -72,9 +82,10 @@
   --shadow-green: 0 4px 16px rgba(0, 200, 83, 0.30);
 
   /* Fontes */
-  --font-body: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'Space Mono', 'Courier New', monospace;
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Inter Tight', 'Manrope', sans-serif;
+  --font-support: 'Montserrat', sans-serif;
 
   /* Raios */
   --radius-xs: 6px;
@@ -187,16 +198,41 @@ a,
 
 .text-label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.5px;
   color: var(--text3);
 }
 
 .text-mono {
   font-family: var(--font-mono);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-value {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--value-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-link {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--link);
+  text-decoration: none;
+}
+
+.text-link-utility {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--link);
+  text-decoration: none;
 }
 
 .card {
@@ -592,122 +628,6 @@ a,
     font-size: 12px;
     letter-spacing: 0.5px;
   }
-}
-
-/* =========================================================
-   Sistema tipografico inspirado na Area do Investidor B3
-   Aditivo: nao redefine nenhum token ou classe acima.
-   B3 Sans Text / B3 Sans Display sao fontes proprietarias da B3;
-   substitutas de licenca aberta abaixo.
-   ========================================================= */
-:root {
-  --font-sans: 'Inter', 'IBM Plex Sans', system-ui, sans-serif;
-  --font-display: 'Inter Tight', 'Manrope', sans-serif;
-  --font-support: 'Montserrat', sans-serif;
-
-  --text-2xs: 10px;
-  --text-xs: 12px;
-  --text-sm: 14px;
-  --text-base: 15px;
-  --text-md: 16px;
-  --text-lg: 18px;
-
-  --color-ink: #002C63;
-  --color-ink-strong: #001560;
-  --color-muted: #666E7A;
-  --color-link: #0063DE;
-  --color-surface-b3: #FFFFFF;
-}
-
-.b3-num { font-variant-numeric: tabular-nums; }
-
-.b3-h2 {
-  font: 700 var(--text-lg)/1.25 var(--font-display);
-  color: var(--color-ink);
-  margin: 0;
-}
-
-.b3-h3 {
-  font: 700 var(--text-lg)/1.25 var(--font-display);
-  color: var(--color-ink);
-  margin: 0;
-}
-
-.b3-nome-ativo {
-  font: 600 var(--text-base)/1.33 var(--font-sans);
-  color: var(--color-ink);
-  text-transform: uppercase;
-  letter-spacing: .2px;
-  margin: 0;
-}
-
-.b3-valor-destaque {
-  font: 600 var(--text-lg)/30px var(--font-sans);
-  color: var(--color-ink-strong);
-  font-variant-numeric: tabular-nums;
-  margin: 0;
-}
-
-.b3-valor-secundario {
-  font: 700 var(--text-sm)/1.25 var(--font-sans);
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-  margin: 0;
-}
-
-.b3-texto-resumo {
-  font: 600 var(--text-sm)/1.4 var(--font-sans);
-  color: var(--color-ink);
-  margin: 0;
-}
-
-.b3-texto-apoio {
-  font: 400 var(--text-xs)/1.5 var(--font-sans);
-  color: var(--color-muted);
-  margin: 0;
-}
-
-.b3-lista-item {
-  font: 400 var(--text-md)/1 var(--font-sans);
-  color: var(--color-muted);
-}
-
-.b3-lista-item.is-active {
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.b3-micro-rotulo {
-  font: 700 var(--text-2xs)/1 var(--font-sans);
-  color: var(--color-muted);
-}
-
-.b3-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: none;
-  background: var(--color-link);
-  color: #FFFFFF;
-  font: 700 var(--text-xs)/1 var(--font-sans);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.b3-link-utilitario {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: 700 12.5px/1 var(--font-sans);
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--color-link);
-  text-decoration: none;
 }
 
 .material-symbols-outlined {

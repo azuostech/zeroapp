@@ -2370,7 +2370,7 @@ export default function FinanceAppPage({
         :global(body) {
           background: var(--bg);
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           min-height: 100vh;
         }
 
@@ -2556,7 +2556,7 @@ export default function FinanceAppPage({
           font-size: 11px;
           padding: 6px 12px;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           transition: all 0.15s;
         }
 
@@ -2989,7 +2989,7 @@ export default function FinanceAppPage({
 
         .btn {
           border-radius: 10px;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 12px;
           font-weight: 600;
           padding: 9px 18px;
@@ -3082,7 +3082,7 @@ export default function FinanceAppPage({
           background: var(--green);
           color: #06170d;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 11px;
           font-weight: 800;
           padding: 0 13px;
@@ -3461,7 +3461,7 @@ export default function FinanceAppPage({
           flex: 1;
           border-radius: 12px;
           padding: 14px;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 14px;
           font-weight: 800;
           cursor: pointer;
@@ -3501,7 +3501,7 @@ export default function FinanceAppPage({
           background: transparent;
           color: var(--dim);
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 13px;
           line-height: 1.25;
           padding: 0;
@@ -3674,7 +3674,7 @@ export default function FinanceAppPage({
           border: 1px solid var(--border);
           border-radius: 8px;
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 12px;
           padding: 8px 12px;
           outline: none;
@@ -3885,7 +3885,7 @@ export default function FinanceAppPage({
           border: 1px solid var(--border);
           border-radius: 7px;
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 11px;
           padding: 7px 10px;
           outline: none;
@@ -3936,7 +3936,7 @@ export default function FinanceAppPage({
           border: 1px solid var(--border);
           border-radius: 8px;
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 12px;
           padding: 8px 12px;
           outline: none;
@@ -4275,7 +4275,7 @@ export default function FinanceAppPage({
         }
 
         .value-field-name input {
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           text-align: left;
         }
 
