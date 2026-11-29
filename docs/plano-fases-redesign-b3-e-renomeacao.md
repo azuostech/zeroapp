@@ -94,10 +94,21 @@
 
 ## Fase 5 — Generalização + toggle de tema
 
-**Risco: médio-alto** (maior superfície tocada do projeto todo).
+**Risco: médio-alto** (maior superfície tocada do projeto todo). Dividida em duas partes.
 
-- Levar o shell desktop pro resto das rotas relevantes (`/financas/*`, `/jornada`, `/conteudo`, etc.), mantendo mobile como está (Bottom Nav).
-- Implementar o toggle light/dark de verdade (contexto + persistência por usuário), com light como padrão.
+### Parte A — Levar o shell desktop pro resto das rotas (concluída)
+- [x] `DesktopNav` (trilho lateral + itens de navegação) extraído de `finance-desktop-pilot.jsx` para `components/design-system/DesktopNav.jsx`, componente único compartilhado por todas as rotas.
+- [x] `.fz-desktop-shell`/`.fz-desktop-nav`/`.fz-desktop-content` em `styles/design-system.css` reescritos pra serem **seguros por padrão** (sem layout algum fora do media query `≥1024px`) — diferença importante da Fase 4: lá a rota inteira era duplicada (`.fz-desktop-only` envolvendo um componente desktop separado) porque o mobile de Finanças é DOM imperativo. Aqui `/jornada`, `/conteudo`, `/perfil` e `/app` são React comum, então a MESMA árvore de conteúdo é só envolvida pelo shell — sem duplicar lógica/estado, sem segunda chamada de API.
+- [x] Em cada uma dessas 4 rotas: `AppHeader` continua no topo em qualquer largura (perfil/coins/tier/logout preservados — decisão consciente, diferente do piloto de Finanças que não usa `AppHeader`). O conteúdo existente (`<main>` de cada tela) passou a ficar dentro de `<div className="fz-desktop-shell"><DesktopNav/><div className="fz-desktop-content">...conteúdo original...</div></div>`. O `BottomNav`/`BottomNavHub` foi movido para dentro de `.fz-mobile-only` (some em ≥1024px, substituído pelo trilho lateral). `FAB`/modais continuam sempre visíveis.
+- [x] Ajuste cosmético: removido o `padding-bottom`/`min-height:100vh` reservado pro Bottom Nav em telas ≥1024px em `.jornada-shell`, `.conteudo-shell`, `.perfil-shell` e `.home-hub-main` (senão sobrava um vão vazio embaixo no desktop).
+- **Não alterado**: nenhuma lógica, hook, chamada de API ou comportamento mobile — só chrome/layout, e só acima de 1024px.
+- Validado: lint limpo, 151 testes (nenhum novo necessário — mudança é só estrutura JSX/CSS, sem lógica pura nova), build sem erro (62 rotas). Preview nova publicada.
+- **Conferência visual real ainda pendente** — abrir `/app`, `/jornada`, `/conteudo` e `/perfil` numa tela ≥1024px logado.
+
+### Parte B — Toggle light/dark de verdade (ainda não iniciada)
+- Descoberta importante ao investigar: o app **já teve** um tema escuro completo (produto era dark-mode-by-default) até a entrega "Redesign completo Light Mode v2" (13/06/2026), que trocou tudo pra light e **forçou `data-theme='light'` em todo lugar** (`finance-app-page.jsx`, `login-page.jsx`, `admin-page.jsx`, `AppHeader.jsx`) especificamente pra impedir que um `zeroapp-theme=dark` antigo no `localStorage` de usuários reativasse um escuro que não existe mais em CSS. Ou seja: **não há nenhuma paleta dark reaproveitável hoje** — os tokens antigos foram removidos, só sobrou o mecanismo de atributo/storage (`data-theme`, `zeroapp-theme`, `ThemeAssetSync`, troca de logo `AppHeader`).
+- Isso muda o trabalho da Parte B: não é "religar" um dark mode existente, é desenhar uma paleta dark nova do zero, coerente com os tokens novos da Fase 1 (marinho/cinza B3-inspired), e só então reaproveitar o mecanismo de atributo que já existe.
+- Pendente: desenhar os tokens dark (provavelmente validar visualmente antes de generalizar, como fizemos com a tipografia), remover os 4 force-lights, expor um toggle real na UI, decidir onde persistir (`localStorage` cobre o mínimo pedido; persistência por usuário no perfil/banco é uma extensão, a avaliar).
 
 ## Fase 6 — QA, acessibilidade e performance
 

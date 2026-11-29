@@ -2689,4 +2689,17 @@ Implementado:
   - **Não replicado** (fora do escopo de "preencher o mês", mobile continua com tudo): resgate de código do Workshop, banner de personificação admin, acesso Mavf/Patrimônio.
 - Validado de novo: lint limpo, **151 testes** (137 + 14), build sem erro (`/financas` → 7.88 kB).
 - **Conferência visual real ainda pendente** — precisa abrir `/financas` numa tela ≥1024px (celular/tablet estreito não muda nada, continua o `finance-app-page.jsx` de sempre).
-- **Commitado e pushado**, autorizado pelo Jackson. Commit `46f17e5` em `claude/nice-brahmagupta-qsrhy5`.
+- **Commitado e pushado**, autorizado pelo Jackson. Commit `46f17e5` em `claude/nice-brahmagupta-qsrhy5`. Jackson confirmou a conferência visual da Preview.
+
+## Atualização 2026-11-29 — Fase 5, Parte A: shell desktop generalizado pra /app, /jornada, /conteudo, /perfil
+
+- Autorizado por: "conferi a preview, pode seguir pra fase 5".
+- `DesktopNav` (trilho lateral) extraído de `finance-desktop-pilot.jsx` pra `components/design-system/DesktopNav.jsx` — componente único, reusado em todas as rotas.
+- `.fz-desktop-shell`/`.fz-desktop-nav`/`.fz-desktop-content` (`styles/design-system.css`) reescritos pra não ter layout nenhum fora de `@media (min-width:1024px)` — seguros por padrão. Diferença importante da Fase 4: lá a árvore inteira era duplicada (componente desktop separado) porque Finanças mobile é DOM imperativo. Aqui as 4 rotas são React comum, então a mesma árvore de conteúdo só passou a ser envolvida pelo shell, sem duplicar estado/chamada de API.
+- Em `/app`, `/jornada`, `/conteudo`, `/perfil`: `AppHeader` continua no topo (perfil/coins/tier/logout preservados em qualquer largura — decisão consciente, diferente do piloto de Finanças que não usa `AppHeader`). `BottomNav`/`BottomNavHub` movido pra dentro de `.fz-mobile-only` (substituído pelo trilho lateral em ≥1024px). `FAB`/modais continuam sempre visíveis. Removido o espaço vazio que sobrava embaixo no desktop (`padding-bottom` que era reservado pro Bottom Nav).
+- **Não alterado**: nenhuma lógica, hook, chamada de API, nem o comportamento mobile — só chrome/layout, e só acima de 1024px.
+- Descoberta relevante pra Parte B (toggle dark): o app já teve tema escuro completo até a entrega "Redesign completo Light Mode v2" (13/06/2026), que trocou tudo pra light e **forçou `data-theme='light'` em 4 arquivos** (`finance-app-page.jsx`, `login-page.jsx`, `admin-page.jsx`, `AppHeader.jsx`) pra impedir que `zeroapp-theme=dark` antigo no `localStorage` de usuários reativasse um escuro que não existe mais em CSS — os tokens dark antigos foram removidos de verdade. Não há nada pra "religar"; a paleta dark da Parte B precisa ser desenhada do zero. Detalhes em `docs/plano-fases-redesign-b3-e-renomeacao.md`.
+- Validado: lint limpo, 151 testes (nenhum novo necessário, mudança é só JSX/CSS estrutural), build sem erro (62 rotas).
+- Preview nova: `https://zeroapp-j681qq0em-jacksons-projects-7f9c7f12.vercel.app`.
+- **Conferência visual real ainda pendente** — abrir `/app`, `/jornada`, `/conteudo` e `/perfil` numa tela ≥1024px, logado.
+- **Nada commitado ainda desta fase** — aguardando autorização do Jackson.

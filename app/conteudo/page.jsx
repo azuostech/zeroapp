@@ -7,6 +7,7 @@ import AppHeader from '@/components/layout/AppHeader';
 import BottomNav from '@/components/layout/BottomNav';
 import FAB from '@/components/layout/FAB';
 import JacksonAIModal from '@/components/layout/JacksonAIModal';
+import DesktopNav from '@/components/design-system/DesktopNav';
 import ProgramCard from '@/components/content/ProgramCard';
 import ContentEmpty from '@/components/content/ContentEmpty';
 import InterestModal from '@/components/content/InterestModal';
@@ -47,6 +48,9 @@ export default function ConteudoPage() {
     <div className="conteudo-screen">
       <AppHeader />
 
+      <div className="fz-desktop-shell">
+        <DesktopNav />
+        <div className="fz-desktop-content">
       <main className="conteudo-shell">
         <header className="conteudo-header">
           <div>
@@ -73,8 +77,12 @@ export default function ConteudoPage() {
           ))}
         </section>
       </main>
+        </div>
+      </div>
 
-      <BottomNav activeTab="inicio" />
+      <div className="fz-mobile-only">
+        <BottomNav activeTab="inicio" />
+      </div>
       <FAB onClick={() => setIsIAOpen(true)} />
       <JacksonAIModal isOpen={isIAOpen} onClose={() => setIsIAOpen(false)} />
       <InterestModal isOpen={interestModal.open} onClose={closeInterestModal} program={interestModal.program} />
@@ -91,6 +99,13 @@ export default function ConteudoPage() {
           max-width: 920px;
           margin: 0 auto;
           padding: 20px 14px calc(120px + env(safe-area-inset-bottom));
+        }
+
+        @media (min-width: 1024px) {
+          .conteudo-shell {
+            min-height: 0;
+            padding-bottom: 0;
+          }
         }
 
         .conteudo-header {

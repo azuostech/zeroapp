@@ -8,6 +8,7 @@ import AppHeader from '@/components/layout/AppHeader';
 import BottomNavHub from '@/components/layout/BottomNavHub';
 import FAB from '@/components/layout/FAB';
 import NavigationCard from '@/components/layout/NavigationCard';
+import DesktopNav from '@/components/design-system/DesktopNav';
 import RestrictedAccessModal from '@/components/layout/RestrictedAccessModal';
 import { fetchCurrentProfile } from '@/src/lib/client/profile-cache';
 import { INVESTMENTS_ENABLED, SHAMAR_ENABLED } from '@/src/lib/features';
@@ -113,6 +114,9 @@ export default function HomeHubPage() {
     <div className="home-hub-screen">
       <AppHeader />
 
+      <div className="fz-desktop-shell">
+        <DesktopNav />
+        <div className="fz-desktop-content">
       <main className="home-hub-main page-content">
         <section className="home-hub-finance">
           <FinanceSummaryCard data={financialData || {}} mes={period.month} ano={period.year} isLoading={isLoadingFinance} />
@@ -132,9 +136,13 @@ export default function HomeHubPage() {
           ))}
         </section>
       </main>
+        </div>
+      </div>
 
       <FAB onClick={() => setIsIAOpen(true)} />
-      <BottomNavHub />
+      <div className="fz-mobile-only">
+        <BottomNavHub />
+      </div>
       {isIAOpen ? <JacksonAIModal isOpen onClose={() => setIsIAOpen(false)} /> : null}
       <RestrictedAccessModal isOpen={restrictedModalOpen} onClose={() => setRestrictedModalOpen(false)} />
     </div>

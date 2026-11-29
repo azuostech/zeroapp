@@ -481,6 +481,13 @@ a,
   padding-bottom: calc(var(--bottom-nav-height) + var(--fab-size) + 28px);
 }
 
+@media (min-width: 1024px) {
+  .home-hub-main {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+}
+
 .home-hub-finance {
   padding: 16px 20px 0;
 }

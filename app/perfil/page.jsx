@@ -6,6 +6,7 @@ import AppHeader from '@/components/layout/AppHeader';
 import BottomNav from '@/components/layout/BottomNav';
 import FAB from '@/components/layout/FAB';
 import JacksonAIModal from '@/components/layout/JacksonAIModal';
+import DesktopNav from '@/components/design-system/DesktopNav';
 import { TierBadge } from '@/components/gamification/TierBadge';
 import { hasStudentAccess } from '@/src/modules/profile/domain/access';
 
@@ -211,6 +212,9 @@ export default function PerfilPage() {
     <div className="perfil-screen">
       <AppHeader />
 
+      <div className="fz-desktop-shell">
+        <DesktopNav />
+        <div className="fz-desktop-content">
       <main className="perfil-shell page-content">
         <header className="perfil-header">
           <div>
@@ -376,8 +380,12 @@ export default function PerfilPage() {
           </>
         ) : null}
       </main>
+        </div>
+      </div>
 
-      <BottomNav />
+      <div className="fz-mobile-only">
+        <BottomNav />
+      </div>
       <FAB onClick={() => setIsIAOpen(true)} />
       <JacksonAIModal isOpen={isIAOpen} onClose={() => setIsIAOpen(false)} />
 
@@ -396,6 +404,13 @@ export default function PerfilPage() {
           padding: 18px 14px calc(120px + env(safe-area-inset-bottom));
           display: grid;
           gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+          .perfil-shell {
+            min-height: 0;
+            padding-bottom: 0;
+          }
         }
 
         .perfil-header {

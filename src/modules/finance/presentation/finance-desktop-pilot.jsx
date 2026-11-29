@@ -1,26 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import Card, { CardHeader } from '@/components/design-system/Card';
 import ResumoBar from '@/components/design-system/ResumoBar';
+import DesktopNav from '@/components/design-system/DesktopNav';
 import ChartWrapper from '@/components/charts/ChartWrapper';
 import Valor from '@/components/ui/Valor';
 import { PrivacyProvider } from '@/components/providers/PrivacyProvider';
 import { formatBRL } from '@/src/modules/patrimony/domain/patrimony.money';
-import { COMMUNITY_WHATSAPP_URL } from '@/src/lib/community/community-link';
 import { buildDesktopPilotView } from '@/src/modules/finance/application/finance-desktop-pilot-view';
 import FinanceDesktopEditor from '@/src/modules/finance/presentation/finance-desktop-editor';
-
-const NAV_ITEMS = [
-  { href: '/app', icon: 'home', label: 'Início' },
-  { href: '/financas', icon: 'account_balance_wallet', label: 'Finanças' },
-  { href: '/conteudo', icon: 'school', label: 'Educação' },
-  { href: COMMUNITY_WHATSAPP_URL, icon: 'forum', label: 'Comunidade' },
-  { href: '/jornada', icon: 'emoji_events', label: 'Jornada' },
-  { href: '/perfil', icon: 'person', label: 'Você' }
-];
 
 async function apiRequest(path) {
   const res = await fetch(path, { cache: 'no-store' });
@@ -28,32 +17,6 @@ async function apiRequest(path) {
   const payload = text ? JSON.parse(text) : null;
   if (!res.ok) throw new Error(payload?.error || 'Erro na requisição');
   return payload;
-}
-
-function DesktopNav() {
-  const pathname = usePathname();
-  return (
-    <nav className="fz-desktop-nav" aria-label="Navegação principal">
-      <div className="fz-desktop-nav__logo" aria-hidden="true">FZ</div>
-      {NAV_ITEMS.map((item) => {
-        const isActive = pathname === item.href;
-        const isExternal = /^https?:\/\//i.test(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="fz-desktop-nav__item"
-            aria-current={isActive ? 'page' : undefined}
-            target={isExternal ? '_blank' : undefined}
-            rel={isExternal ? 'noreferrer' : undefined}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">{item.icon}</span>
-            <span>{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
 }
 
 function useAnnualSummary() {

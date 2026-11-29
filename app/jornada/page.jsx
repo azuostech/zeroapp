@@ -5,6 +5,7 @@ import AppHeader from '@/components/layout/AppHeader';
 import BottomNav from '@/components/layout/BottomNav';
 import FAB from '@/components/layout/FAB';
 import JacksonAIModal from '@/components/layout/JacksonAIModal';
+import DesktopNav from '@/components/design-system/DesktopNav';
 import { useJornada } from '@/hooks/useJornada';
 import { SHAMAR_ENABLED } from '@/src/lib/features';
 
@@ -84,6 +85,9 @@ export default function JornadaPage() {
     <div className="jornada-screen">
       <AppHeader />
 
+      <div className="fz-desktop-shell">
+        <DesktopNav />
+        <div className="fz-desktop-content">
       <main className="jornada-shell">
         <header className="jornada-header">
           <div>
@@ -201,8 +205,12 @@ export default function JornadaPage() {
           )}
         </section>
       </main>
+        </div>
+      </div>
 
-      <BottomNav />
+      <div className="fz-mobile-only">
+        <BottomNav />
+      </div>
       <FAB onClick={() => setIsIAOpen(true)} />
       <JacksonAIModal isOpen={isIAOpen} onClose={() => setIsIAOpen(false)} />
 
@@ -219,6 +227,13 @@ export default function JornadaPage() {
           margin: 0 auto;
           background: var(--bg);
           padding: 20px 14px calc(120px + env(safe-area-inset-bottom));
+        }
+
+        @media (min-width: 1024px) {
+          .jornada-shell {
+            min-height: 0;
+            padding-bottom: 0;
+          }
         }
 
         .jornada-header {
