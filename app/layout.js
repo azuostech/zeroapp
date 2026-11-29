@@ -88,6 +88,15 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700&display=swap"
           rel="stylesheet"
         />
+        {/* Sistema tipografico B3 (opcional, aditivo - ver styles/theme.css ":root" tokens --b3-*) */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Inter+Tight:wght@400;600;700&family=Manrope:wght@400;600;700&family=Montserrat:wght@500;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&display=block"
+          rel="stylesheet"
+        />
 
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
