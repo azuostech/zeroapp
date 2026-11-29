@@ -1,0 +1,10 @@
+<!-- Versao monocromatica (1 cor): troque o fill do <rect> final para a cor desejada. As letras ficam recortadas como vazado via mask. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Finanças do Zero">
+  <mask id="fz-cut">
+    <rect x="0" y="0" width="160" height="160" rx="36" fill="#FFFFFF"/>
+    <text x="80" y="85" text-anchor="middle" dominant-baseline="central"
+          font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif"
+          font-weight="800" font-size="66" letter-spacing="-1" fill="#000000">FZ</text>
+  </mask>
+  <rect x="0" y="0" width="160" height="160" rx="36" fill="#FFFFFF" mask="url(#fz-cut)"/>
+</svg>

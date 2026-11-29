@@ -1,0 +1,89 @@
+# Plano de fases — Redesign inspirado na B3 + renomeação para "Finanças do Zero"
+
+> Status: **planejamento aprovado, implementação NÃO iniciada.** Cada fase abaixo só começa quando o Jackson autorizar explicitamente. Nada aqui foi commitado como código funcional — só os artefatos marcados como "já pronto".
+>
+> Referência viva: ver `CLAUDE_HANDOFF.md` (entradas de 2026-11-29) para o histórico de decisões e o mockup validado em `https://claude.ai/artifact/MWRQrF6tPUBtsEnFBpxHzq`.
+
+## Decisões já fechadas (não reabrir sem motivo novo)
+
+1. **Tema claro (light) continua padrão do produto.** Dark vira opção do usuário, nunca substituição. Isso elimina o maior risco de quebra (recolorir `--bg`/`--text` globalmente de uma vez).
+2. **Tipografia B3 Sans Text/Display são proprietárias da B3** (confirmado por busca — sem licença pública). Substitutas decididas: **Inter + IBM Plex Sans** (texto/UI) e **Inter Tight + Manrope** (títulos de destaque), Montserrat como apoio pontual.
+3. **Ícones:** emoji → **Material Symbols Outlined** (não lucide-react, que era a outra opção em aberto).
+4. **Hierarquia de texto no tema claro:** por peso + cor, não por tamanho grande — títulos/valores `#002C63`, valor em destaque `#001560`, apoio `#666E7A`, links `#0063DE`, números sempre `tabular-nums`.
+5. **Nome do produto:** ZeroApp → **Finanças do Zero**. Logo nova (ícone "FZ" em quadrado verde arredondado + wordmark) já desenhada em SVG.
+6. **Regra de segurança para todas as fases:** tudo acontece na branch `claude/nice-brahmagupta-qsrhy5`, nunca direto em `main`. A Vercel gera Preview deployment por branch/PR automaticamente — produção só é afetada depois de revisão humana e merge. Nenhum commit/push acontece sem autorização explícita do Jackson (acordo em vigor nesta sessão).
+
+## Achados técnicos que todas as fases precisam respeitar
+
+- `styles/theme.css` tem o aviso formal "Aprovado por Jackson Souza — NÃO editar sem atualizar o mockup de referência". Qualquer fase que toque nele precisa do mockup correspondente já validado primeiro (é por isso que validamos tudo no canvas antes).
+- Boa parte do app **não usa os tokens de fonte** (`--font-body`/`--font-display`) — tem `'Sora'`/`'Playfair Display'` escrito direto no componente. Confirmado em: `src/modules/finance/presentation/finance-app-page.jsx` (10x), `src/modules/admin/presentation/admin-page.jsx` (7x Sora + 3x Playfair), `src/modules/auth/presentation/login-page.jsx` (2x Sora + 2x Playfair), `app/globals.css` (1x), `src/modules/admin/presentation/platform-activity.module.css` (1x Playfair), `app/auth/reset-password/styles.module.css` (1x Playfair), `app/diagnostico-completo/styles.module.css` (3x Playfair), e o canvas do gráfico da roda em `components/mavf/WheelChart.jsx` (3x, via `ctx.font`, não é CSS). Qualquer fase de tipografia tem que varrer esses arquivos, não só o `theme.css`. Isso já foi feito e testado uma vez nesta sessão (commits `5829715`/`557b904`) e revertido (`0fa0729`/`20ab177`) só porque a ordem combinada era validar no mockup primeiro — o diff já existe pronto pra reaplicar.
+- **Não existe lib de gráficos instalada** (`chart.js`, `recharts`, `d3` — nenhuma no `package.json`). As telas de gráfico (meia-rosca, barras, linha) são componentes novos, não refatoração.
+- **Ícones são emoji literais**, não `lucide-react` (que já é dependência do projeto mas não é usado em navegação). Confirmado em `components/layout/BottomNav.jsx`, `components/layout/NavigationCard.jsx`, `app/app/page.js`.
+- **Não existe desktop real hoje.** O app inteiro é mobile-first, centralizado com `max-width`. Só há um `@media (min-width: 768px)` isolado em `components/mavf/MAVFAppShell.jsx`. O shell desktop (trilho lateral 72px + grid 2/3+1/3) é construção nova, não adaptação.
+- Templates de e-mail (`src/lib/email/templates/`) usam fonte de sistema e cores hardcoded próprias — **fora do escopo** de qualquer fase de tipografia/tema (e-mail não carrega webfonts nem CSS custom properties de forma confiável).
+
+---
+
+## Fase 0 — Marca: renomear para "Finanças do Zero"
+
+**Risco: baixo.** Não toca em lógica, só em nome/identidade visual.
+
+- [x] Desenhar os SVGs da logo (`public/brand/*.svg` — 9 arquivos: ícone normal, maskable, mono, lockup horizontal claro/escuro, lockup empilhado claro/escuro, wordmark claro/escuro). **Já feito.**
+- [ ] Trocar `name`/`short_name`/`description` no `public/manifest.json`.
+- [ ] Trocar `<title>` e metadata (`app/layout.js`) de "ZeroApp" para "Finanças do Zero".
+- [ ] Gerar os PNGs de ícone (192/512/maskable/apple-touch-icon) a partir dos novos SVGs, substituindo os arquivos em `public/icons/`.
+- [ ] Varrer textos visíveis "ZeroApp" na UI (headers, emails, rodapés) — ainda não mapeado exaustivamente, precisa de um grep dedicado nesta fase.
+- [ ] Decidir se `package.json` (`name: "zeroapp-framework"`) e nomes internos de variável/arquivo mudam também, ou só a marca pública (recomendo só a marca pública nesta fase — renomear identificadores internos é risco desnecessário sem benefício pro usuário).
+- **Aviso de produto:** usuários que já instalaram o PWA mantêm o ícone/nome antigo até reinstalar — mudar o manifest não re-nomeia atalhos já criados.
+
+## Fase 1 — Tokens de tipografia + ícones (fundação, sem mudar nenhuma tela ainda)
+
+**Risco: médio** (toca arquivos usados por quase todo o app, mas é mecânico e já foi testado uma vez nesta sessão).
+
+- Fontes: carregar Inter, IBM Plex Sans, Inter Tight, Manrope, Montserrat, Material Symbols Outlined (`app/layout.js`).
+- `styles/theme.css`: `--font-body`/`--font-display` apontando pras fontes novas; recolorir `--text`/`--text2`/`--text3` pra hierarquia marinho/cinza (só no tema claro); novos tokens `--value-strong`, `--link`, `--text-2xs`..`--text-lg`.
+- Varrer os 9 arquivos com `'Sora'`/`'Playfair Display'` hardcoded (lista acima) para usar os tokens.
+- Trocar emoji por Material Symbols Outlined em `BottomNav.jsx`, `NavigationCard.jsx`, `app/app/page.js`.
+- **Critério de saída:** app inteiro renderiza com a tipografia nova, sem nenhuma mudança de layout ainda — só fonte, cor de texto e ícone.
+
+## Fase 2 — Componentes base do design system (aditivo, não usado em nenhuma tela ainda)
+
+**Risco: baixo** (só cria classes/componentes novos, nada consome ainda).
+
+- Cards (`card` padrão + variante "hero"/destaque), cabeçalho de card (título + data + CTA + divisória), barra-resumo com insight + valor + olho de privacidade, chips de filtro, seletor de período, badges (entrada/saída), item de notificação, card de movimentação/lançamento.
+- Componente `<Valor/>` de modo privacidade (mascarar `R$ ******`), reaproveitando o padrão já esboçado no mockup.
+
+## Fase 3 — Biblioteca de gráficos
+
+**Risco: baixo-médio** (dependência nova + 3 componentes novos, ainda não usados em tela real).
+
+- Escolher e instalar a lib (Chart.js + `react-chartjs-2`, ou recriar com SVG puro como no mockup — decidir nesta fase, não antes).
+- Componente único de gráfico (`ChartWrapper`) com os 3 tipos: meia-rosca de composição, barras mensais, linha/área de evolução — com modo privacidade e tema claro/escuro.
+
+## Fase 4 — Piloto: 1 tela desktop real
+
+**Risco: médio** (primeira vez que algo disso aparece pra usuário de verdade — mas isolado a 1 rota).
+
+- Escolher 1 rota (sugestão: `/app` ou `/financas`) e construir o shell desktop real (trilho lateral + grid 2/3+1/3 + barra-resumo sticky) usando os componentes da Fase 2/3.
+- Publicar só nessa rota, validar na Preview da Vercel, aprovação explícita antes de generalizar.
+
+## Fase 5 — Generalização + toggle de tema
+
+**Risco: médio-alto** (maior superfície tocada do projeto todo).
+
+- Levar o shell desktop pro resto das rotas relevantes (`/financas/*`, `/jornada`, `/conteudo`, etc.), mantendo mobile como está (Bottom Nav).
+- Implementar o toggle light/dark de verdade (contexto + persistência por usuário), com light como padrão.
+
+## Fase 6 — QA, acessibilidade e performance
+
+- Contraste (mínimo 4.5:1 nos textos novos), `:focus-visible`, `prefers-reduced-motion`.
+- Checar peso de payload das fontes novas (Inter/IBM Plex Sans/Inter Tight/Manrope somados) — considerar carregar só os pesos realmente usados.
+- Reavaliar nesse ponto se `Sora`/`Playfair Display` ainda são usados em algum lugar (ex. emails) antes de remover o carregamento deles.
+
+---
+
+## Ordem de execução recomendada
+
+Fase 0 e Fase 1 podem andar em paralelo (não dependem uma da outra). Fases 2 e 3 são aditivas e de baixo risco, podem começar assim que a Fase 1 estiver validada. Fase 4 depende de 1+2+3 prontas. Fase 5 só depois do piloto da Fase 4 aprovado. Fase 6 fecha o projeto.
+
+Cada fase = 1 PR separado, revisado na Preview da Vercel antes do próximo.

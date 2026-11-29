@@ -1,0 +1,13 @@
+<!-- Lockup empilhado para contextos quadrados/verticais. Fundo claro (tema light, padrao atual). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-label="Finanças do Zero">
+  <rect x="100" y="30" width="120" height="120" rx="27" fill="#00C853"/>
+  <text x="160" y="91" text-anchor="middle" dominant-baseline="central"
+        font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif"
+        font-weight="800" font-size="50" letter-spacing="-1" fill="#FFFFFF">FZ</text>
+  <text x="160" y="218" text-anchor="middle"
+        font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif"
+        font-weight="800" font-size="32" letter-spacing="2.5" fill="#1A1A1A">FINANÇAS</text>
+  <text x="160" y="258" text-anchor="middle"
+        font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif"
+        font-weight="800" font-size="32" letter-spacing="2.5" fill="#1A1A1A">DO ZERO</text>
+</svg>
