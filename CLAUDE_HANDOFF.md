@@ -2689,4 +2689,4 @@ Implementado:
   - **Não replicado** (fora do escopo de "preencher o mês", mobile continua com tudo): resgate de código do Workshop, banner de personificação admin, acesso Mavf/Patrimônio.
 - Validado de novo: lint limpo, **151 testes** (137 + 14), build sem erro (`/financas` → 7.88 kB).
 - **Conferência visual real ainda pendente** — precisa abrir `/financas` numa tela ≥1024px (celular/tablet estreito não muda nada, continua o `finance-app-page.jsx` de sempre).
-- **Commitado e pushado**, autorizado pelo Jackson.
+- **Commitado e pushado**, autorizado pelo Jackson. Commit `46f17e5` em `claude/nice-brahmagupta-qsrhy5`.
