@@ -93,11 +93,11 @@ export default function WheelChart({ sessions = [], responsesMap = {} }) {
         ctx.textAlign = labelAlign;
         ctx.textBaseline = 'middle';
         ctx.fillStyle = emojiColor;
-        ctx.font = `${size < 380 ? 13 : 14}px Inter`;
+        ctx.font = `${size < 380 ? 13 : 14}px Sora`;
         ctx.fillText(pillar.emoji, labelX, labelY - 10);
 
         ctx.fillStyle = labelColor;
-        ctx.font = `${size < 380 ? 9 : 10}px Inter`;
+        ctx.font = `${size < 380 ? 9 : 10}px Sora`;
         ctx.fillText(pillar.label.toUpperCase(), labelX, labelY + 8);
       });
 
@@ -105,7 +105,7 @@ export default function WheelChart({ sessions = [], responsesMap = {} }) {
       // As marcas de cada raio repetem os mesmos intervalos 0, 2, 4, 6, 8 e 10.
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.font = `700 ${size < 380 ? 8 : 9}px Inter`;
+      ctx.font = `700 ${size < 380 ? 8 : 9}px Sora`;
       [0, 2, 4, 6, 8, 10].forEach((step) => {
         const radius = (step / 10) * maxRadius;
         const label = String(step);
