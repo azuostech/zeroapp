@@ -2663,4 +2663,30 @@ Implementado:
 - **Nada disso é usado em nenhuma tela ainda** (por isso o risco é baixo) — nem o `PrivacyProvider` foi adicionado em `app/layout.js`, fica pra Fase 4 quando algo de verdade for renderizar `<Valor/>`.
 - Nomenclatura: usei o prefixo `fz-` (Finanças do Zero), não `b3-` nem `zr-` — mantendo o mesmo cuidado de não colocar "B3" no código real que o Jackson já tinha pedido antes.
 - Validado: lint limpo (mesmo warning benigno do Material Symbols), 132 testes, build de produção sem erro. Sem teste de render novo — o projeto não tem `@testing-library/react` configurado e nenhum teste existente cobre componente React, só lógica.
-- **Fase 1 e Fase 2 commitadas juntas** na branch `claude/nice-brahmagupta-qsrhy5` (autorizado pelo Jackson).
+- **Fase 1 e Fase 2 commitadas juntas** (`7b968bd`) na branch `claude/nice-brahmagupta-qsrhy5` (autorizado pelo Jackson).
+
+## Atualização 2026-11-29 (continuação 5) — Fase 3 implementada (gráficos)
+
+- Decisão tomada nesta fase: **SVG puro**, não Chart.js/recharts/d3 — zero dependência nova, reaproveita exatamente o padrão já validado no mockup, e combina com o espec B3 (minimalista, sem tooltip/eixo). A pendência de `npm audit` já registrada numa atualização anterior deste handoff também pesou contra somar mais uma dependência.
+- `components/charts/`: `DonutChart.jsx`, `BarChart.jsx`, `LineChart.jsx`, `ChartWrapper.jsx` (ponto único de entrada por `type`, com estado vazio). Todos usam `usePrivacy()` direto e só os tokens de cor que já existem (`--green`, `--red`, `--text`, `--border`).
+- **Ainda não usados em nenhuma tela real** — isso só acontece na Fase 4.
+- Validado: lint limpo, 132 testes, build sem erro. Não montei um teste de render isolado pra esses componentes (o projeto não tem `jsdom`/RTL nem um bundler solto disponível, e instalar um só pra esse teste único não parecia valer a pena) — a conferência visual real fica pra Fase 4, quando esses gráficos aparecerem pela primeira vez numa tela de verdade.
+- Depois disso: Fases 1+2 validadas de novo e commitadas juntas (`7b968bd`), autorizado pelo Jackson.
+
+## Atualização 2026-11-29 (continuação 6) — Fase 4 implementada (piloto desktop em `/financas`)
+
+- **Rota escolhida: `/financas`** (não `/app`) — é a tela que o mockup B3 foi desenhado em torno, os 3 gráficos da Fase 3 mapeiam direto pro propósito real dela.
+- **Decisão de arquitetura:** `finance-app-page.jsx` (o componente mobile existente) tem **4412 linhas** — editar por dentro pra enfiar um shell desktop seria risco desnecessário. Criei um componente desktop novo e separado (`src/modules/finance/presentation/finance-desktop-pilot.jsx`) que busca seus próprios dados, e só toquei `app/financas/page.js` (18 linhas) pra alternar entre os dois via CSS (`.fz-mobile-only`/`.fz-desktop-only`, breakpoint 1024px, novo em `styles/design-system.css`). **Abaixo de 1024px o mobile é exatamente o de sempre, zero linha do `finance-app-page.jsx` foi tocada.**
+- O componente desktop só dispara sua própria chamada de API (`/api/finance/year`) quando a media query de fato bate (`window.matchMedia`), pra não duplicar requisição em quem está no mobile.
+- `src/modules/finance/application/finance-desktop-pilot-view.js`: função pura que transforma o `summary` de `/api/finance/year` (endpoint já existente, usado pela exportação anual) nos formatos que os 3 gráficos da Fase 3 esperam — composição do mês, saldo dos últimos 6 meses, evolução acumulada. Extraí essa lógica do componente pra poder testar de verdade (não só lint/build): `finance-desktop-pilot-view.test.js`, 5 casos (corte por mês atual, acumulado, mês parcial, bloco sem dado).
+- Dados do piloto são **100% reais do usuário** (via API já existente), nada fabricado.
+- Validado: lint limpo, **137 testes** (132 + 5 novos), build sem erro (`/financas` foi de 825 B pra 5.39 kB, aumento modesto). Preview nova publicada.
+- **Correção de escopo pedida pelo Jackson:** a primeira versão só trazia resumo/gráficos (leitura) — faltava a função principal da tela, **preencher o mês**. Adicionado:
+  - `finance-month-editor.js` (lógica pura de edição: add/remove/editar item e grupo/subcategoria de contas, navegação de período) com **14 testes**.
+  - `finance-desktop-editor.jsx`: editor completo dos 6 blocos no desktop, linhas editáveis, navegação de mês, salvamento automático via o mesmo `POST /api/finance/month` que o mobile usa.
+  - Marcar "realizado" usa a mesma ação `toggle_realized` do mobile (preserva avaliação de ZeroCoins e eventos de feed `month_complete`/`goal_reached` no backend) — toast de moeda e `zero:coins-updated` replicados exatamente.
+  - Decisão de usabilidade (autorizada: "desktop pode ser diferente, mobile outro"): botão de excluir simples em vez de swipe; sem os diálogos "replicar pros demais meses" (conveniência, não núcleo).
+  - **Não replicado** (fora do escopo de "preencher o mês", mobile continua com tudo): resgate de código do Workshop, banner de personificação admin, acesso Mavf/Patrimônio.
+- Validado de novo: lint limpo, **151 testes** (137 + 14), build sem erro (`/financas` → 7.88 kB).
+- **Conferência visual real ainda pendente** — precisa abrir `/financas` numa tela ≥1024px (celular/tablet estreito não muda nada, continua o `finance-app-page.jsx` de sempre).
+- **Commitado e pushado**, autorizado pelo Jackson.

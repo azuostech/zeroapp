@@ -64,17 +64,33 @@
 
 ## Fase 3 — Biblioteca de gráficos
 
-**Risco: baixo-médio** (dependência nova + 3 componentes novos, ainda não usados em tela real).
+**Risco: baixo-médio** (componentes novos, ainda não usados em tela real). **Feito.**
 
-- Escolher e instalar a lib (Chart.js + `react-chartjs-2`, ou recriar com SVG puro como no mockup — decidir nesta fase, não antes).
-- Componente único de gráfico (`ChartWrapper`) com os 3 tipos: meia-rosca de composição, barras mensais, linha/área de evolução — com modo privacidade e tema claro/escuro.
+- [x] **Decisão tomada nesta fase:** SVG puro (sem Chart.js/recharts/d3), reaproveitando exatamente o padrão já validado visualmente no mockup. Motivo: zero dependência nova pra auditar/manter (o projeto já tem pendência de `npm audit` registrada em atualização anterior do handoff), o espec B3 pede algo minimalista sem tooltip/eixo — SVG puro entrega isso com controle total de pixel, sem a sobrecarga de uma lib de gráfico genérica.
+- [x] `components/charts/`: `DonutChart.jsx` (meia-rosca + legenda-tabela, usa a mesma técnica de `stroke-dasharray` com `pathLength="100"` do mockup), `BarChart.jsx` (barras com valor acima, sem eixo), `LineChart.jsx` (linha reta entre pontos — sem suavização, igual ao espec B3 — área em gradiente, cor pelo sinal), `ChartWrapper.jsx` (ponto único de entrada, dispatch por `type`, estado vazio).
+- [x] Modo privacidade: cada gráfico usa `usePrivacy()` direto e mascara só os rótulos de valor (`R$ ******`/`R$ ***`/`R$ *****` conforme o espaço), mantendo as formas visíveis — exatamente a regra do documento original.
+- [x] Tema: tudo construído com `var(--text)`/`var(--green)`/`var(--red)`/`var(--border)` etc. — como o app só tem um tema (light) hoje, não tem o que testar de dark ainda; quando a Fase 5 criar o toggle, estes componentes já funcionam sem mudança (são só tokens).
+- **Validado:** lint limpo, 132 testes, build de produção sem erro. **Sem verificação visual de render ainda** — o projeto não tem `jsdom`/`@testing-library/react` nem um bundler solto (`esbuild`) disponível pra montar um teste isolado desses componentes, e forçar isso agora significaria instalar ferramenta nova só pra esse teste único. A conferência visual real destes 3 gráficos acontece na Fase 4, quando entram pela primeira vez numa tela de verdade — foi por isso que tratei a Fase 4 como o próximo ponto de parada antes de prosseguir, não esta.
 
 ## Fase 4 — Piloto: 1 tela desktop real
 
-**Risco: médio** (primeira vez que algo disso aparece pra usuário de verdade — mas isolado a 1 rota).
+**Risco: médio** (primeira vez que algo disso aparece pra usuário de verdade — mas isolado a 1 rota). **Feito, aguardando aprovação visual.**
 
-- Escolher 1 rota (sugestão: `/app` ou `/financas`) e construir o shell desktop real (trilho lateral + grid 2/3+1/3 + barra-resumo sticky) usando os componentes da Fase 2/3.
-- Publicar só nessa rota, validar na Preview da Vercel, aprovação explícita antes de generalizar.
+- **Rota escolhida: `/financas`.** É a tela que o mockup B3 foi desenhado em torno (Meus 6 Blocos, investido por mês, evolução patrimonial) — os 3 gráficos da Fase 3 mapeiam direto pro propósito real da tela.
+- **Decisão de arquitetura importante:** `src/modules/finance/presentation/finance-app-page.jsx` tem **4412 linhas** — editar o componente mobile existente por dentro pra enfiar um shell desktop seria um risco desnecessário. Em vez disso, criei um componente desktop **totalmente novo e separado** (`finance-desktop-pilot.jsx`) que busca seus próprios dados, e só mudei `app/financas/page.js` (18 linhas, baixo risco) pra renderizar os dois lado a lado, alternando por CSS:
+  - `.fz-mobile-only` / `.fz-desktop-only` (`styles/design-system.css`, breakpoint 1024px) — abaixo de 1024px o mobile é **exatamente o `FinanceAppPage` de sempre, zero linha dele tocada**; acima disso, mostra o shell novo.
+  - O componente desktop só faz sua própria chamada de API (`/api/finance/year`) quando a media query de fato bate (`window.matchMedia`), pra não duplicar requisição desnecessária em quem está no mobile.
+- `src/modules/finance/application/finance-desktop-pilot-view.js`: função pura que transforma o `summary` de `/api/finance/year` (já existente, usado pela exportação anual) nos formatos que os 3 gráficos esperam — composição do mês (blocos de saída), saldo dos últimos 6 meses com lançamento, evolução acumulada. **Com teste de verdade** (`finance-desktop-pilot-view.test.js`, 5 casos) cobrindo corte por mês atual, acumulado, marcação de mês parcial e blocos sem dado.
+- `src/modules/finance/presentation/finance-desktop-pilot.jsx`: trilho lateral (reaproveitando os ícones Material Symbols da Fase 1) + grid 2/3+1/3 + barra-resumo sticky — tudo com `Card`/`CardHeader`/`ResumoBar`/`ChartWrapper`/`Valor` da Fase 2/3, dados 100% reais do usuário (sem nenhum dado fabricado).
+- **Validado:** lint limpo, **137 testes** (132 + 5 novos), build de produção sem erro (`/financas` foi de 825 B pra 5.39 kB — aumento modesto e esperado). Preview nova publicada.
+- **Correção de escopo pedida pelo Jackson:** a primeira versão da Fase 4 só trazia o resumo/gráficos (somente leitura) — faltava a funcionalidade principal da tela, que é **preencher o mês** (editar os itens dos 6 blocos, marcar como realizado, navegar entre meses). Adicionado:
+  - `src/modules/finance/application/finance-month-editor.js`: funções puras e imutáveis de edição (adicionar/remover/editar item, grupo e subcategoria de contas, navegação de período) — **14 testes** cobrindo cada uma.
+  - `src/modules/finance/presentation/finance-desktop-editor.jsx`: editor completo dos 6 blocos pro desktop — layout em linhas editáveis (nome, previsto, realizado, checkbox, remover), navegação de mês com setas, salvamento automático a cada edição (`POST /api/finance/month` com o objeto completo — o mesmo endpoint que o mobile já usa) e indicador de status ("Salvando…"/"✓ Salvo"/erro).
+  - **Marcar "realizado" usa a mesma ação `toggle_realized` da API que o mobile usa** (não um salvamento genérico) — importante porque essa ação dispara a avaliação de ZeroCoins e os eventos de feed (`month_complete`, `goal_reached`) no backend; replicando o padrão exato do mobile (toast de moeda + `window.dispatchEvent('zero:coins-updated', ...)`) pra não perder a gamificação.
+  - **Decisão de usabilidade, conforme autorizado** ("no desktop pode ser um jeito, no mobile outro"): sem gesto de arrastar pra excluir (swipe) — um botão de lixeira simples por linha, mais adequado pra mouse/teclado. Sem os diálogos "replicar para os demais meses?" que o mobile mostra ao incluir/excluir item — ficou de fora por ora, é uma conveniência, não o núcleo da funcionalidade.
+  - **O que NÃO foi replicado no desktop** (intencionalmente, por não fazer parte do "preencher o mês" em si, e o mobile continua com tudo isso normalmente): modal de resgate de código do Workshop, banner de personificação de admin, acesso Mavf/Patrimônio condicionais. Se precisar de algum desses no desktop também, é só pedir.
+- **Validado de novo depois da correção:** lint limpo, **151 testes** (137 + 14 novos), build de produção sem erro (`/financas` foi pra 7.88 kB).
+- **Conferência visual real ainda pendente** (abrir `/financas` numa tela ≥1024px de largura — em celular/tablet estreito nada muda, continua sendo o `finance-app-page.jsx` de sempre).
 
 ## Fase 5 — Generalização + toggle de tema
 
