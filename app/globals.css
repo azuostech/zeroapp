@@ -23,7 +23,7 @@ html {
 }
 
 body {
-  font-family: 'Sora', sans-serif;
+  font-family: var(--font-body);
 }
 
 img,

@@ -658,7 +658,7 @@ export default function LoginPage() {
           border: 1px solid var(--border-2);
           border-radius: var(--radius-md);
           color: var(--text);
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 14px;
           padding: 12px 14px;
           outline: none;
@@ -680,7 +680,7 @@ export default function LoginPage() {
           color: #000;
           border: none;
           border-radius: 10px;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-body);
           font-size: 14px;
           font-weight: 600;
           padding: 13px;
@@ -726,7 +726,7 @@ export default function LoginPage() {
         }
 
         .forgot-head {
-          font-family: 'Playfair Display', serif;
+          font-family: var(--font-display);
           font-size: 20px;
           margin-bottom: 6px;
         }
@@ -807,7 +807,7 @@ export default function LoginPage() {
         }
 
         .pending-title {
-          font-family: 'Playfair Display', serif;
+          font-family: var(--font-display);
           font-size: 18px;
           margin-bottom: 8px;
         }

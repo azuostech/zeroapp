@@ -15,7 +15,7 @@ export default function NavigationCard({ icon, label, onClick, onLockedClick, hr
 
   const content = (
     <>
-      {locked ? <span className="hub-nav-card-lock" aria-hidden="true">🔒</span> : null}
+      {locked ? <span className="hub-nav-card-lock" aria-hidden="true">lock</span> : null}
       <span className="hub-nav-card-media">
         <span className="hub-nav-card-icon" aria-hidden="true">{icon}</span>
       </span>

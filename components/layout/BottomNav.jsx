@@ -7,15 +7,15 @@ import { hasStudentAccess } from '@/src/modules/profile/domain/access';
 import { fetchCurrentProfile, primeCurrentProfile } from '@/src/lib/client/profile-cache';
 
 const STUDENT_TABS = [
-  { id: 'inicio', href: '/app', icon: '🏠', label: 'Início' },
-  { id: 'jornada', href: '/mavf', icon: '🌱', label: 'Minha Jornada' },
-  { id: 'conquistas', href: '/jornada', icon: '🏆', label: 'Conquistas' }
+  { id: 'inicio', href: '/app', icon: 'home', label: 'Início' },
+  { id: 'jornada', href: '/mavf', icon: 'eco', label: 'Minha Jornada' },
+  { id: 'conquistas', href: '/jornada', icon: 'emoji_events', label: 'Conquistas' }
 ];
 
 const BASIC_TABS = [
-  { id: 'inicio', href: '/app', icon: '🏠', label: 'Início' },
-  { id: 'financas', href: '/financas', icon: '💰', label: 'Finanças' },
-  { id: 'educacao', href: '/conteudo', icon: '📚', label: 'Educação' }
+  { id: 'inicio', href: '/app', icon: 'home', label: 'Início' },
+  { id: 'financas', href: '/financas', icon: 'account_balance_wallet', label: 'Finanças' },
+  { id: 'educacao', href: '/conteudo', icon: 'school', label: 'Educação' }
 ];
 
 function getStudentAutoActiveTab(pathname) {
@@ -74,7 +74,7 @@ export default function BottomNav({ activeTab = '', initialProfile = null }) {
             className={`zero-bottom-nav-item ${isActive ? 'active' : ''}`}
             aria-current={isActive ? 'page' : undefined}
           >
-            <span className="zero-bottom-nav-icon" aria-hidden="true">{tab.icon}</span>
+            <span className="material-symbols-outlined zero-bottom-nav-icon" aria-hidden="true">{tab.icon}</span>
             <span className="zero-bottom-nav-label">{tab.label}</span>
           </Link>
         );

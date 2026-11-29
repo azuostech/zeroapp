@@ -100,13 +100,13 @@ export default function HomeHubPage() {
   const canUseStudentAreas = hasStudentAccess(profile);
   const canUsePatrimony = profile === null || hasPatrimonyAccess(profile);
   const navigationCards = [
-    { icon: '💰', label: 'Finanças', href: '/financas' },
-    { icon: '🏛️', label: 'Patrimônio', href: '/financas/patrimonio', locked: !canUsePatrimony, lockedHref: '/upgrade' },
-    ...(INVESTMENTS_ENABLED ? [{ icon: '📈', label: 'Investimentos', href: '/financas/investimentos', locked: !canUsePatrimony, lockedHref: '/upgrade' }] : []),
-    { icon: '📚', label: 'Educação', href: '/conteudo' },
-    { icon: '📋', label: 'Meu Diagnóstico', href: '/diagnostico-completo' },
-    { icon: '💬', label: 'Comunidade', href: COMMUNITY_WHATSAPP_URL },
-    ...(SHAMAR_ENABLED ? [{ icon: '🛡️', label: 'SHAMAR', href: '/shamar', locked: !canUseStudentAreas }] : [])
+    { icon: 'account_balance_wallet', label: 'Finanças', href: '/financas' },
+    { icon: 'account_balance', label: 'Patrimônio', href: '/financas/patrimonio', locked: !canUsePatrimony, lockedHref: '/upgrade' },
+    ...(INVESTMENTS_ENABLED ? [{ icon: 'trending_up', label: 'Investimentos', href: '/financas/investimentos', locked: !canUsePatrimony, lockedHref: '/upgrade' }] : []),
+    { icon: 'school', label: 'Educação', href: '/conteudo' },
+    { icon: 'assignment', label: 'Meu Diagnóstico', href: '/diagnostico-completo' },
+    { icon: 'forum', label: 'Comunidade', href: COMMUNITY_WHATSAPP_URL },
+    ...(SHAMAR_ENABLED ? [{ icon: 'shield', label: 'SHAMAR', href: '/shamar', locked: !canUseStudentAreas }] : [])
   ];
 
   return (

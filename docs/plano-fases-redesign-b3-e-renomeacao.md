@@ -46,18 +46,21 @@
 
 **Risco: médio** (toca arquivos usados por quase todo o app, mas é mecânico e já foi testado uma vez nesta sessão).
 
-- Fontes: carregar Inter, IBM Plex Sans, Inter Tight, Manrope, Montserrat, Material Symbols Outlined (`app/layout.js`).
-- `styles/theme.css`: `--font-body`/`--font-display` apontando pras fontes novas; recolorir `--text`/`--text2`/`--text3` pra hierarquia marinho/cinza (só no tema claro); novos tokens `--value-strong`, `--link`, `--text-2xs`..`--text-lg`.
-- Varrer os 9 arquivos com `'Sora'`/`'Playfair Display'` hardcoded (lista acima) para usar os tokens.
-- Trocar emoji por Material Symbols Outlined em `BottomNav.jsx`, `NavigationCard.jsx`, `app/app/page.js`.
-- **Critério de saída:** app inteiro renderiza com a tipografia nova, sem nenhuma mudança de layout ainda — só fonte, cor de texto e ícone.
+- [x] Fontes: Inter, IBM Plex Sans, Inter Tight, Manrope, Montserrat, Material Symbols Outlined carregadas em `app/layout.js` (Sora e Playfair Display removidas do carregamento — nada mais os referenciava).
+- [x] `styles/theme.css`: `--font-body` → Inter/IBM Plex Sans, `--font-display` → Inter Tight/Manrope, `--font-support` novo (Montserrat). `--text`/`--text2`/`--text3` recoloridos pra hierarquia marinho/cinza (`#002C63`/`#666E7A`/`#8A94A0` — o app só tem um tema hoje, light, então não há variante dark a preservar). Novos tokens `--value-strong`, `--link`, `--text-2xs`..`--text-lg`. `tabular-nums` em `.text-mono`; novas classes `.text-value`/`.text-link`/`.text-link-utility`; `.material-symbols-outlined` adicionada.
+- [x] Varredura dos 9 arquivos com `'Sora'`/`'Playfair Display'` hardcoded — confirmado zero ocorrência restante fora do `.next` (build antigo).
+- [x] Emoji → Material Symbols Outlined em `BottomNav.jsx` (🏠→home, 🌱→eco, 🏆→emoji_events, 💰→account_balance_wallet, 📚→school), `NavigationCard.jsx` (+ cadeado 🔒→lock) e `app/app/page.js` (🏛️→account_balance, 📈→trending_up, 📋→assignment, 💬→forum, 🛡️→shield). Tive que ajustar `.hub-nav-card-icon`/`.hub-nav-card-lock` no `theme.css` pra herdar a fonte do ícone sem conflitar com o tamanho grande (clamp 40–56px) que já existia pro grid da Home.
+- **Validado:** lint limpo (1 warning benigno — `display=block` no link do Material Symbols, intencional: é o padrão recomendado pelo Google pra fontes de ícone, evita mostrar o glifo errado antes de carregar), 132 testes, build de produção sem erro. **Não consegui tirar print automático da preview** (URL muda de hash a cada deploy e meu ambiente não libera hosts `*.vercel.app` dinamicamente) — conferência visual real pendente do Jackson.
+- **Critério de saída:** app inteiro renderiza com a tipografia nova, sem nenhuma mudança de layout ainda — só fonte, cor de texto e ícone. **Cumprido, pendente de aprovação visual.**
 
 ## Fase 2 — Componentes base do design system (aditivo, não usado em nenhuma tela ainda)
 
-**Risco: baixo** (só cria classes/componentes novos, nada consome ainda).
+**Risco: baixo** (só cria classes/componentes novos, nada consome ainda). **Feito.**
 
-- Cards (`card` padrão + variante "hero"/destaque), cabeçalho de card (título + data + CTA + divisória), barra-resumo com insight + valor + olho de privacidade, chips de filtro, seletor de período, badges (entrada/saída), item de notificação, card de movimentação/lançamento.
-- Componente `<Valor/>` de modo privacidade (mascarar `R$ ******`), reaproveitando o padrão já esboçado no mockup.
+- [x] `styles/design-system.css` (novo arquivo, importado em `app/layout.js` ao lado do `theme.css`): classes `.fz-card`/`.fz-card--hero`, cabeçalho de card, `.fz-resumo`, `.fz-chips`/`.fz-chip`, `.fz-periodos`/`.fz-periodo`, `.fz-badge` (entrada/saída, variante soft), `.fz-notif`, `.fz-mov` — todas usando só tokens que já existem em `theme.css` (incluindo os da Fase 1: `--text-2xs`..`--text-lg`, `--link`, `--value-strong`), nenhum token novo precisou ser criado.
+- [x] Componentes React em `components/design-system/`: `Card.jsx` (+ `CardHeader`), `ResumoBar.jsx`, `Chips.jsx`, `PeriodSelector.jsx`, `Badge.jsx`, `NotificationItem.jsx`, `MovementCard.jsx`.
+- [x] `components/providers/PrivacyProvider.jsx` (contexto de modo privacidade, persistido em `localStorage` como `fz-privado`) e `components/ui/Valor.jsx` (mascara `R$ ******`, usa o `formatBRL` que já existia em `src/modules/patrimony/domain/patrimony.money.js` em vez de reinventar formatação). **`PrivacyProvider` ainda não foi adicionado em `app/layout.js`** — só acontece quando algo de fato for renderizar `<Valor/>` (Fase 4), pra não tocar a árvore de componentes de toda página nesta fase aditiva.
+- **Validado:** lint limpo (mesmo warning benigno da Fase 1), 132 testes, build de produção sem erro. Nenhum teste de render novo — o projeto não tem `@testing-library/react`/jsdom configurado, e nenhum teste existente testa componente React (só lógica), então não introduzi um padrão novo pra isso sozinho.
 
 ## Fase 3 — Biblioteca de gráficos
 
