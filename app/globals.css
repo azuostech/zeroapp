@@ -61,3 +61,17 @@ textarea {
     font-size: 16px !important;
   }
 }
+
+/* Fase 6: respeita quem pediu menos movimento no sistema (acessibilidade) —
+   encurta toda animação/transição pra praticamente instantânea, em vez de
+   remover (manter o estado final de cada uma). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

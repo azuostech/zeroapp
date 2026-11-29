@@ -461,6 +461,11 @@
   background: var(--green-dim);
 }
 
+.fz-desktop-nav__item:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
 .fz-desktop-content {
   min-width: 0;
 }

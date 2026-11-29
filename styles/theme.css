@@ -55,7 +55,16 @@
   /* Textos */
   --text: #002C63;
   --text2: #666E7A;
-  --text3: #8A94A0;
+  /* Fase 6: era #8A94A0 (2.85:1 em --bg, 3.08:1 em --bg-card — abaixo do
+     mínimo AA de 4.5:1 pra texto normal). Nesse fundo bem claro (--bg
+     #F4F7F4), qualquer cinza mais claro que --text2 já fica abaixo de
+     4.5:1 — --text2 está perto do próprio limite (4.77:1). Por isso
+     --text3 convergiu pra perto de --text2 (5.01:1/5.41:1); não há como
+     manter uma terceira camada visualmente mais apagada e ainda cumprir
+     4.5:1 sem escurecer o fundo. Usos em texto pequeno que precisem ficar
+     claramente diferentes de --text2 devem usar peso/tamanho pra
+     diferenciar, não só cor. */
+  --text3: #636B73;
   --text-on-green: #FFFFFF;
   --text-on-card: #002C63;
   --value-strong: #001560;

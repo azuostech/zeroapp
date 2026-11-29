@@ -112,9 +112,14 @@
 
 ## Fase 6 — QA, acessibilidade e performance
 
-- Contraste (mínimo 4.5:1 nos textos novos), `:focus-visible`, `prefers-reduced-motion`.
-- Checar peso de payload das fontes novas (Inter/IBM Plex Sans/Inter Tight/Manrope somados) — considerar carregar só os pesos realmente usados.
-- Reavaliar nesse ponto se `Sora`/`Playfair Display` ainda são usados em algum lugar (ex. emails) antes de remover o carregamento deles.
+- [x] **Contraste**: auditado `--text`/`--text2`/`--text3`/`--value-strong`/`--link` contra `--bg`/`--bg-card` (cálculo WCAG real, não visual). Achado: `--text3` (`#8A94A0`, valor que a própria Fase 1 introduziu) só chegava a **2.85:1 em `--bg` e 3.08:1 em `--bg-card`** — bem abaixo do mínimo AA de 4.5:1 pra texto normal, e usado em ~25 arquivos (vários fora do escopo deste redesign: admin, shamar, mavf, investimentos). Corrigido pra `#636B73` (**5.01:1 / 5.41:1**). Limitação matemática documentada em `styles/theme.css`: nesse fundo bem claro, `--text2` já está perto do próprio limite (4.77:1), então não existe um cinza mais claro que `--text2` e que ainda cumpra 4.5:1 — por isso `--text3` convergiu pra perto de `--text2`. Recomendação pra depois: onde `--text3` for usado em texto pequeno essencial, diferenciar por peso/tamanho, não só cor.
+- [x] **`:focus-visible`**: o app já tinha praticamente nenhum foco customizado (achei 1 regra, em `.hub-nav-card`) — confirmado que nenhum componente novo das Fases 1-5 remove o outline padrão do navegador (sem bug introduzido). Adicionado foco customizado só no elemento novo mais usado, `.fz-desktop-nav__item` (trilho lateral, presente em 5 rotas agora), igual ao padrão já usado em `.hub-nav-card`.
+- [x] **`prefers-reduced-motion`**: nenhuma das Fases 1-5 adicionou animação/transição nova (chart/editor/nav são estáticos). Adicionada uma regra global em `app/globals.css` que encurta qualquer animação/transição do app pra ~instantâneo quando o usuário pede menos movimento no sistema — cobre as animações pré-existentes (ex. `pulseCurrent` em `/jornada`) sem precisar tocar cada uma.
+- [x] **Peso das fontes**: achado grande — `IBM Plex Sans` e `Manrope`, carregados no `<link>` da fonte principal desde a Fase 1, **nunca chegavam a renderizar**: `--font-body`/`--font-display` listam `'Inter'`/`'Inter Tight'` primeiro, e como esses sempre carregam com sucesso (mesma requisição), o fallback nunca é acionado. `--font-support` (`Montserrat`) tem **zero usos** em todo o código (token da Fase 1 que nunca foi aplicado em nenhuma tela). E o peso 300 do Inter tem zero usos. Removidos da requisição: `IBM Plex Sans` (4 pesos), `Manrope` (2, só no app principal — o Portal carrega o seu próprio Manrope, intocado), `Montserrat` (2) e `Inter` 300 — **9 de 17 arquivos de fonte**, mantendo os nomes como fallback-só-texto em `styles/theme.css` (custo zero). `Space Mono` ficou como está (é a primeira opção pra `--font-mono`, realmente renderiza).
+- [x] **Fontes antigas** (`Sora`/`Playfair Display`): confirmado de novo, zero ocorrências em todo o projeto (já não eram carregadas desde antes da Fase 1).
+- Validado: lint limpo, 151 testes, build sem erro. Preview nova publicada.
+- **Conferência visual real ainda pendente** — sobretudo o novo `--text3` (mais escuro que antes) em qualquer tela que o use (admin, shamar, mavf, investimentos, patrimônio, os gráficos novos).
+- **Nada commitado ainda desta fase** — aguardando autorização do Jackson.
 
 ---
 

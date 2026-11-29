@@ -85,8 +85,12 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Fase 6: só os pesos realmente usados (ver CLAUDE_HANDOFF.md). 'IBM Plex
+            Sans', 'Manrope' e 'Montserrat' continuam como fallback só-texto em
+            styles/theme.css (custo zero) — Inter/Inter Tight sempre carregam
+            primeiro, então esses fallbacks nunca chegavam a renderizar. */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@600;700&family=Manrope:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Montserrat:wght@500;600&family=Space+Mono:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=Space+Mono:wght@400;700&display=swap"
           rel="stylesheet"
         />
         <link
