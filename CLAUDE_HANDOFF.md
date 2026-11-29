@@ -2713,5 +2713,22 @@ Implementado:
 - **Fontes antigas** (`Sora`/`Playfair Display`): reconfirmado zero ocorrências em todo o projeto.
 - Validado: lint limpo, 151 testes, build sem erro.
 - Preview nova: `https://zeroapp-jqri9a6ba-jacksons-projects-7f9c7f12.vercel.app`.
-- **Conferência visual real ainda pendente** — sobretudo o `--text3` mais escuro em qualquer tela que o use (admin, shamar, mavf, investimentos, patrimônio, os gráficos novos).
+- Conferência visual confirmada pelo Jackson. Commitado e pushado (`0ee1b91`).
+
+Com isso, Fase 0 a Fase 6 estão todas commitadas. Única coisa pendente no plano: Fase 5, Parte B (toggle dark/light) — pausada a pedido do Jackson ("não mexe com isso agora").
+
+## Atualização 2026-11-29 — Fase 5.5: dashboard financeiro vai pro Início, /financas fica só com os formulários
+
+- Pedido do Jackson, com 3 screenshots (mockup original vs. app real): "na tela original do mockup não tem a barra verde superior e a página principal pode ficar os cards Meus 6 Blocos, Resumo do ano, Saldo por mês, Evolução do Lucro Primeiro como dashboard principal, esses cards saem da tela finanças, deixando apenas os formulários de construção da planilha financeira."
+- **Dashboard (resumo + gráficos) movido de `/financas` pro Início (`/app`)**, só no desktop:
+  - Extraí o dashboard (ResumoBar sticky + "Meus 6 Blocos" + "Resumo do ano" + "Saldo por mês" + "Evolução do saldo acumulado", com o hook `useAnnualSummary`) de `finance-desktop-pilot.jsx` pra um componente novo e independente, `components/finance/FinanceDesktopDashboard.jsx`.
+  - `finance-desktop-pilot.jsx` (`/financas` desktop) ficou só com `<FinanceDesktopEditor/>` — exatamente o pedido ("deixando apenas os formulários").
+  - `app/app/page.js` (Início): mobile não mudou em nada (continua `FinanceSummaryCard` + grid "Onde você quer ir?", agora dentro de `.fz-mobile-only`). Desktop ganhou `<FinanceDesktopDashboard/>` como conteúdo principal, com o grid de navegação **mantido** logo abaixo (decisão minha, não pedida explicitamente: sem ele, Patrimônio/Investimentos/Diagnóstico/SHAMAR ficariam sem link no desktop, já que não estão no trilho lateral de 6 itens — se preferir remover pra ficar 100% igual ao mockup, é só pedir).
+- **Barra verde do `AppHeader` removida no desktop** (confirmado pelo print: o mockup não tem). Em vez de criar um componente novo, dei uma "pele" clara pro `AppHeader` existente só em `@media (min-width:1024px)` — mesmo perfil/coins/tier/logout, zero lógica nova, só fundo transparente em vez de verde e os chips (coins/tier/avatar) em verde-claro-sobre-branco em vez de branco-sobre-verde. Mobile não mudou em nada.
+- **Não implementado** (fora do pedido, precisaria de trabalho novo de backend/UI que não foi pedido): busca (`1.240` no mockup parece ser o saldo de coins, não uma busca — mantive só o `CoinsDisplay` que já existia), sino de notificações (não existe sistema de notificações no app hoje), toggle sol/lua (isso é a Parte B da Fase 5, pausada).
+- Validado: lint limpo, 151 testes, build sem erro.
+- Ajuste pedido pelo Jackson: card "Meus 6 Blocos" renomeado pra "Minhas Finanças" em `components/finance/FinanceDesktopDashboard.jsx`.
+- Validado de novo: lint limpo, 151 testes, build sem erro.
+- Preview nova: `https://zeroapp-ctnrw5g89-jacksons-projects-7f9c7f12.vercel.app`.
+- **Conferência visual real ainda pendente** — `/app` e `/financas` numa tela ≥1024px, logado.
 - **Nada commitado ainda desta fase** — aguardando autorização do Jackson.

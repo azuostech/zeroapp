@@ -407,6 +407,55 @@ export default function AppHeader({ initialProfile = null }) {
             font-size: 16px;
           }
         }
+
+        /* Fase 5.5: o mockup de referência não tem barra verde no desktop —
+           reaproveitamos o mesmo AppHeader (perfil/coins/tier/logout
+           continuam funcionando, nada de lógica nova) só com uma pele clara
+           em vez da verde. */
+        @media (min-width: 1024px) {
+          .app-header {
+            background: transparent;
+            border-bottom: none;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+          }
+
+          .header-logo-text,
+          .user-name {
+            color: var(--text);
+          }
+
+          :global(.header-coins) {
+            background: var(--green-dim);
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+          }
+
+          :global(.jornada-shortcut-link .badge) {
+            background: var(--green-dim);
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+          }
+
+          .user-avatar {
+            background: var(--green-dim);
+            border-color: var(--green-mid);
+            color: var(--green-dark);
+          }
+
+          .logout-btn {
+            background: var(--bg-card);
+            border-color: var(--border);
+            color: var(--text);
+          }
+
+          .logout-btn:hover {
+            background: var(--bg-section);
+            border-color: var(--border-strong);
+            color: var(--text);
+          }
+        }
       `}</style>
     </header>
   );

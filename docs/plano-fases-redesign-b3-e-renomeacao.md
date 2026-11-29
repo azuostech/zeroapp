@@ -105,6 +105,15 @@
 - Validado: lint limpo, 151 testes (nenhum novo necessário — mudança é só estrutura JSX/CSS, sem lógica pura nova), build sem erro (62 rotas). Preview nova publicada.
 - **Conferência visual real ainda pendente** — abrir `/app`, `/jornada`, `/conteudo` e `/perfil` numa tela ≥1024px logado.
 
+### Parte A.1 — Ajuste de layout pedido pelo Jackson (concluída)
+A partir de 3 screenshots comparando o mockup aprovado com o app real, o Jackson pediu: sem barra verde no desktop, e o dashboard financeiro (resumo + gráficos) vira o conteúdo principal do Início, saindo de `/financas` (que fica só com os formulários).
+- [x] Dashboard (ResumoBar + "Minhas Finanças"/donut + "Resumo do ano" + "Saldo por mês" + "Evolução do saldo acumulado") extraído de `finance-desktop-pilot.jsx` pra `components/finance/FinanceDesktopDashboard.jsx`, componente independente.
+- [x] `/financas` desktop: só `<FinanceDesktopEditor/>` — exatamente o pedido.
+- [x] Início (`/app`) desktop: `<FinanceDesktopDashboard/>` como conteúdo principal, com o grid "Onde você quer ir?" mantido abaixo (decisão minha: sem ele, Patrimônio/Investimentos/Diagnóstico/SHAMAR ficariam sem link no desktop).
+- [x] `AppHeader` ganhou uma pele clara só em `@media (min-width:1024px)` (mesma lógica/funcionalidade — perfil, coins, tier, logout —, só sem o fundo verde). Mobile intocado.
+- [x] Card renomeado de "Meus 6 Blocos" pra "Minhas Finanças" (pedido à parte).
+- Validado: lint limpo, 151 testes, build sem erro.
+
 ### Parte B — Toggle light/dark de verdade (ainda não iniciada)
 - Descoberta importante ao investigar: o app **já teve** um tema escuro completo (produto era dark-mode-by-default) até a entrega "Redesign completo Light Mode v2" (13/06/2026), que trocou tudo pra light e **forçou `data-theme='light'` em todo lugar** (`finance-app-page.jsx`, `login-page.jsx`, `admin-page.jsx`, `AppHeader.jsx`) especificamente pra impedir que um `zeroapp-theme=dark` antigo no `localStorage` de usuários reativasse um escuro que não existe mais em CSS. Ou seja: **não há nenhuma paleta dark reaproveitável hoje** — os tokens antigos foram removidos, só sobrou o mecanismo de atributo/storage (`data-theme`, `zeroapp-theme`, `ThemeAssetSync`, troca de logo `AppHeader`).
 - Isso muda o trabalho da Parte B: não é "religar" um dark mode existente, é desenhar uma paleta dark nova do zero, coerente com os tokens novos da Fase 1 (marinho/cinza B3-inspired), e só então reaproveitar o mecanismo de atributo que já existe.

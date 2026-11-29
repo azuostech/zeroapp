@@ -9,6 +9,7 @@ import BottomNavHub from '@/components/layout/BottomNavHub';
 import FAB from '@/components/layout/FAB';
 import NavigationCard from '@/components/layout/NavigationCard';
 import DesktopNav from '@/components/design-system/DesktopNav';
+import FinanceDesktopDashboard from '@/components/finance/FinanceDesktopDashboard';
 import RestrictedAccessModal from '@/components/layout/RestrictedAccessModal';
 import { fetchCurrentProfile } from '@/src/lib/client/profile-cache';
 import { INVESTMENTS_ENABLED, SHAMAR_ENABLED } from '@/src/lib/features';
@@ -117,25 +118,48 @@ export default function HomeHubPage() {
       <div className="fz-desktop-shell">
         <DesktopNav />
         <div className="fz-desktop-content">
-      <main className="home-hub-main page-content">
-        <section className="home-hub-finance">
-          <FinanceSummaryCard data={financialData || {}} mes={period.month} ano={period.year} isLoading={isLoadingFinance} />
-        </section>
+          <div className="fz-mobile-only">
+            <main className="home-hub-main page-content">
+              <section className="home-hub-finance">
+                <FinanceSummaryCard data={financialData || {}} mes={period.month} ano={period.year} isLoading={isLoadingFinance} />
+              </section>
 
-        <div className="home-hub-explore-label">ONDE VOCÊ QUER IR?</div>
-        <section className="home-hub-nav-grid" aria-label="Acessos principais">
-          {navigationCards.map((card) => (
-            <NavigationCard
-              key={card.href}
-              icon={card.icon}
-              label={card.label}
-              href={card.href}
-              locked={card.locked}
-              onLockedClick={() => (card.lockedHref ? router.push(card.lockedHref) : setRestrictedModalOpen(true))}
-            />
-          ))}
-        </section>
-      </main>
+              <div className="home-hub-explore-label">ONDE VOCÊ QUER IR?</div>
+              <section className="home-hub-nav-grid" aria-label="Acessos principais">
+                {navigationCards.map((card) => (
+                  <NavigationCard
+                    key={card.href}
+                    icon={card.icon}
+                    label={card.label}
+                    href={card.href}
+                    locked={card.locked}
+                    onLockedClick={() => (card.lockedHref ? router.push(card.lockedHref) : setRestrictedModalOpen(true))}
+                  />
+                ))}
+              </section>
+            </main>
+          </div>
+
+          <div className="fz-desktop-only">
+            {/* Fase 5.5 — dashboard financeiro (resumo + gráficos) virou o
+                conteúdo principal do Início no desktop, a pedido do Jackson
+                (ver CLAUDE_HANDOFF.md). Mobile não muda em nada. */}
+            <FinanceDesktopDashboard />
+
+            <div className="home-hub-explore-label">ONDE VOCÊ QUER IR?</div>
+            <section className="home-hub-nav-grid" aria-label="Acessos principais">
+              {navigationCards.map((card) => (
+                <NavigationCard
+                  key={card.href}
+                  icon={card.icon}
+                  label={card.label}
+                  href={card.href}
+                  locked={card.locked}
+                  onLockedClick={() => (card.lockedHref ? router.push(card.lockedHref) : setRestrictedModalOpen(true))}
+                />
+              ))}
+            </section>
+          </div>
         </div>
       </div>
 
