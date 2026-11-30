@@ -2810,3 +2810,14 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - **Achado sobre a paleta** (mockup usa `#16261D`/Sora, diferente do B3/Fase 1 já em produção): Jackson confirmou — "sigo com os tokens reais do projeto, mantenha a tipografia que tínhamos definido." Paleta e tipografia da Fase 1 continuam valendo; o mockup é só referência de layout/interação. Registrado em `docs/plano-plataforma-e-shell-v2.md`.
 - **Etapa A commitada e pushada** (`b801c14`), autorizado pelo Jackson. Fecha a Etapa A completa: camada de plataforma (web/ios/android), regras de loja, `/acesso-restrito`, e tudo documentado em `docs/plano-plataforma-e-shell-v2.md`.
 - Próximo: Etapa B (header fixo + tab bar v2, atrás da flag `NEXT_PUBLIC_UI_V2`) — ainda não começou, aguardando o Jackson dizer quando seguir.
+
+## Atualização 2026-11-30 — Shell v2: header fixo + tab bar atrás de flag (Etapa B)
+
+- Etapa B do prompt "Base multiplataforma + Shell v2": novo header fixo e nova tab bar, ligados por feature flag, sem reescrever páginas nenhuma.
+- **Novo**: `components/layout/legacy/AppHeaderLegacy.jsx`/`BottomNavLegacy.jsx` (cópia exata do que já existia, só renomeado) + `components/layout/v2/AppHeaderV2.jsx` (header fixo batendo com as telas Home/Perfil do mockup) + `TabBarV2.jsx` (3 abas: Início/Educação/Conquistas, ícones Material Symbols).
+- **Alterado**: `src/lib/features.js` (`UI_V2_MODE` off/native/all + `isUiV2`), `middleware.js` (`?ui=v2`/`?ui=v1` grava/remove cookie `fdz_ui`), `PlatformProvider.jsx` (expõe `uiV2`), `AppHeader.jsx`/`BottomNav.jsx` (viraram só o switch Legacy↔v2 — nenhuma página foi tocada).
+- **Decisão extra, resolvendo um conflito real com o shell desktop que já existe** (não estava na spec original): `AppHeaderV2`/`TabBarV2` só aparecem abaixo de 1024px — acima disso o shell desktop (trilho lateral + header com pele clara, Fase 4/5) continua mandando, sem depender da flag. Motivo: o app nativo nunca roda em telas largas, e sem essa regra testar a v2 num navegador largo quebraria o layout dentro da coluna do shell desktop. Detalhes em `docs/plano-plataforma-e-shell-v2.md`.
+- Validado: lint limpo, **170 testes** (165 + 5 novos), build sem erro — nenhuma página estática virou dinâmica.
+- Preview: `https://zeroapp-2jp38m97g-jacksons-projects-7f9c7f12.vercel.app` — pra testar: `/app?ui=v2` grava o cookie (numa tela ≥1024px não muda nada, de propósito); `/app?ui=v1` volta ao legado.
+- **Conferência visual real ainda pendente**.
+- **Nada commitado ainda** — aguardando autorização do Jackson.

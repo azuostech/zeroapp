@@ -192,3 +192,43 @@ Resumo de cada tela (pra não repetir a leitura completa depois):
 - **Jackson AI**: tela cheia (não mais bottom sheet — diferente do que a Fase 4/5 já fez pro desktop), header com nome + subtítulo "Lê seu mês, patrimônio e investimentos", conversa com bolha do usuário + respostas em texto solto + **cards de dados embutidos na conversa** (ex.: card da Reserva de Liquidez dentro da resposta) + chips de ação rápida + campo de pergunta com botão de voz e enviar.
 
 Ainda não li variantes extras (Home-Coins/Negativo/Vazio/Despertar, MeuMes-Inicio/NaoFecha, Mobile-Home/AI/Locked/Editorial/V3, Web-AI, Main) — só as telas "principais" de cada rota, suficiente pra fechar o entendimento da Etapa B e planejar a Etapa C. Leio o resto quando a Etapa C de fato começar, tela por tela.
+
+---
+
+## Entrega — Etapa B (concluída, aguardando autorização pra commit)
+
+### Arquivos criados
+- `components/layout/legacy/AppHeaderLegacy.jsx` e `BottomNavLegacy.jsx` — cópia exata do `AppHeader.jsx`/`BottomNav.jsx` de antes desta fase, só renomeados. Zero mudança de comportamento.
+- `components/layout/v2/AppHeaderV2.jsx` — header fixo batendo com as telas "Home" e "Perfil" do mockup (wordmark "FINANÇAS DO ZERO" + coins + avatar na Home; "‹ Início" + título central nas telas internas). Deriva variante/título da rota atual (nenhuma página precisa passar props novas); `title`/`subtitle`/`backHref`/`action` continuam aceitos pra quando a Etapa C passar a informá-los por tela.
+- `components/layout/v2/TabBarV2.jsx` — tab bar fixa com as 3 abas confirmadas (Início/Educação/Conquistas), ícones Material Symbols, ativa calculada pela rota (sem precisar de `activeTab` vindo da página).
+
+### Arquivos alterados
+- `src/lib/features.js`: `UI_V2_MODE` (`off`/`native`/`all`, padrão `off`) + `isUiV2({platform, cookieValue})` + `UI_V2_COOKIE_NAME`.
+- `middleware.js`: `?ui=v2`/`?ui=v1` em qualquer página grava/remove o cookie `fdz_ui` e redireciona pra mesma URL sem o parâmetro.
+- `components/platform/PlatformProvider.jsx`: lê o cookie no cliente, expõe `uiV2` no contexto (`usePlatform()` agora retorna `{platform, isNative, capabilities, uiV2}`).
+- `components/layout/AppHeader.jsx` e `BottomNav.jsx`: viraram só o `if (uiV2) ... else ...` que decide Legacy ou v2 — nenhuma página foi tocada.
+- `.env.example`: `NEXT_PUBLIC_UI_V2=off`.
+
+### Decisão adicional (não estava na spec original, resolvendo um conflito real com o shell desktop já existente)
+`AppHeaderV2`/`TabBarV2` só aparecem **abaixo de 1024px** (própria regra CSS interna, `display:none` por padrão). Acima disso, o shell desktop (Fase 4/5 — trilho lateral `DesktopNav` + `AppHeader` com a pele clara) continua mandando, não importa o valor de `uiV2`. Motivo: a Etapa B generaliza um shell *mobile*, e o app nativo (Capacitor) só roda em phone/tablet — nunca em 1024px+. Sem essa regra, testar a v2 num navegador largo (via `?ui=v2`) colocaria o header v2 (feito pra tela cheia) dentro da coluna estreita do shell desktop, quebrando o layout.
+
+### `npm test`
+```
+Test Files  46 passed (46)
+     Tests  170 passed (170)
+```
+(165 já existentes + 5 novos, todos de `isUiV2`/`UI_V2_MODE` em `features.test.js`.)
+
+### `npm run build`
+Sem erro. Confirmado: nenhuma página estática virou dinâmica (mesma checagem da Etapa A).
+
+### Validação manual sugerida (tabela B1-B8 do prompt original)
+Preview: `https://zeroapp-2jp38m97g-jacksons-projects-7f9c7f12.vercel.app`
+
+- B1 (`off`, web): `/app?ui=v2` nem precisa ser testado primeiro — sem tocar em nada, tudo deve estar idêntico a hoje.
+- B2 (`off` + `/app?ui=v2`): deve gravar o cookie e trocar pro shell v2 (header fixo + tab bar) em qualquer tela **abaixo de 1024px**; `/app?ui=v1` volta ao legado.
+- B5/B6/B7: rolar uma tela até o fim (nada deve ficar escondido atrás da tab bar), testar em larguras de celular, navegar pelas 3 abas (incluindo subrotas tipo `/financas/patrimonio` — deve marcar "Início" como ativa já que não é uma das 3 rotas exatas das abas... **ver nota abaixo**).
+
+**Nota/limitação conhecida**: `isTabActive` em `TabBarV2.jsx` só marca uma aba como ativa se a rota for exatamente `/app`, `/conteudo`/`/conteudo/*`, ou `/jornada`/`/jornada/*`. Rotas fora dessas três famílias (ex. `/financas`, `/perfil`, `/mavf`, `/diagnostico-completo`) não ativam nenhuma aba — isso é esperado nesta etapa (a v2 não tem aba de Finanças, e essas telas ainda não foram redesenhadas; a Etapa C decide pra onde essas rotas apontam na nova IA de navegação).
+
+**Nada commitado ainda** — aguardando autorização do Jackson.

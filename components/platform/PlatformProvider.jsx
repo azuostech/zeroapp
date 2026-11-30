@@ -3,11 +3,19 @@
 import { createContext, useEffect, useMemo, useState } from 'react';
 import { detectPlatformClient, isNativePlatform } from '@/src/lib/platform/platform';
 import { getCapabilities } from '@/src/lib/platform/capabilities';
+import { isUiV2, UI_V2_COOKIE_NAME } from '@/src/lib/features';
+
+function readUiCookie() {
+  if (typeof document === 'undefined') return undefined;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${UI_V2_COOKIE_NAME}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : undefined;
+}
 
 export const PlatformContext = createContext({
   platform: 'web',
   isNative: false,
-  capabilities: getCapabilities('web')
+  capabilities: getCapabilities('web'),
+  uiV2: false
 });
 
 /**
@@ -22,18 +30,21 @@ export const PlatformContext = createContext({
  */
 export function PlatformProvider({ children }) {
   const [platform, setPlatform] = useState('web');
+  const [uiCookie, setUiCookie] = useState(undefined);
 
   useEffect(() => {
     setPlatform(detectPlatformClient());
+    setUiCookie(readUiCookie());
   }, []);
 
   const value = useMemo(
     () => ({
       platform,
       isNative: isNativePlatform(platform),
-      capabilities: getCapabilities(platform)
+      capabilities: getCapabilities(platform),
+      uiV2: isUiV2({ platform, cookieValue: uiCookie })
     }),
-    [platform]
+    [platform, uiCookie]
   );
 
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;

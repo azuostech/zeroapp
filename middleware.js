@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
-import { INVESTMENTS_ENABLED, SHAMAR_ENABLED } from '@/src/lib/features';
+import { INVESTMENTS_ENABLED, SHAMAR_ENABLED, UI_V2_COOKIE_NAME } from '@/src/lib/features';
 import { hasDiagnosticAccess, hasStudentAccess } from '@/src/modules/profile/domain/access';
 import { detectPlatformFromUserAgent } from '@/src/lib/platform/platform';
 import { getCapabilities } from '@/src/lib/platform/capabilities';
@@ -42,6 +42,26 @@ export async function middleware(request) {
   // a Supabase round trip before their handler can acknowledge the provider.
   if (pathname.startsWith('/api/webhooks/')) {
     return NextResponse.next({ request });
+  }
+
+  // Tester do Shell v2 em qualquer página: ?ui=v2 grava o cookie, ?ui=v1
+  // remove — depois redireciona pra mesma URL sem o parâmetro (ver
+  // docs/plano-plataforma-e-shell-v2.md, Etapa B).
+  const uiParam = request.nextUrl.searchParams.get('ui');
+  if (uiParam === 'v2' || uiParam === 'v1') {
+    const cleanUrl = new URL(request.nextUrl);
+    cleanUrl.searchParams.delete('ui');
+    const uiResponse = NextResponse.redirect(cleanUrl);
+    if (uiParam === 'v2') {
+      uiResponse.cookies.set(UI_V2_COOKIE_NAME, 'v2', {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 90,
+        sameSite: 'lax'
+      });
+    } else {
+      uiResponse.cookies.delete(UI_V2_COOKIE_NAME, { path: '/' });
+    }
+    return uiResponse;
   }
 
   const isApi = pathname.startsWith('/api/');
