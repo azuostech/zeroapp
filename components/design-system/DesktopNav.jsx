@@ -7,8 +7,10 @@ import { COMMUNITY_WHATSAPP_URL } from '@/src/lib/community/community-link';
 const NAV_ITEMS = [
   { href: '/app', icon: 'home', label: 'Início' },
   { href: '/financas', icon: 'account_balance_wallet', label: 'Finanças' },
+  { href: '/financas/patrimonio', icon: 'account_balance', label: 'Patrimônio' },
   { href: '/conteudo', icon: 'school', label: 'Educação' },
   { href: COMMUNITY_WHATSAPP_URL, icon: 'forum', label: 'Comunidade' },
+  { href: '/diagnostico-completo', icon: 'assignment', label: 'Meu Diagnóstico' },
   { href: '/jornada', icon: 'emoji_events', label: 'Jornada' }
 ];
 

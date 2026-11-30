@@ -2731,8 +2731,7 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - **"os cards parecem mais deslocados para a direita, deveriam estar mais à esquerda"**: `.fz-desktop-content` tinha `margin:0 auto`, centralizando o conteúdo dentro do espaço restante (depois do trilho de 76px) — em telas largas isso deixava uma folga desigual (mais vazio a esquerda, contando o trilho, do que a direita). Removido o `margin:0 auto`: conteúdo agora começa colado ao trilho (só com o padding de 48px), sem centralizar.
 - Validado de novo: lint limpo, 151 testes, build sem erro.
 - Preview nova: `https://zeroapp-lgnhwjpwh-jacksons-projects-7f9c7f12.vercel.app`.
-- **Conferência visual real ainda pendente**.
-- **Nada commitado ainda desta fase** — aguardando autorização do Jackson.
+- Conferência visual confirmada pelo Jackson. Commitado e pushado (`0ef412d`).
 
 ## Atualização 2026-11-29 — Fase 5.5: dashboard financeiro vai pro Início, /financas fica só com os formulários
 
@@ -2747,5 +2746,25 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - Ajuste pedido pelo Jackson: card "Meus 6 Blocos" renomeado pra "Minhas Finanças" em `components/finance/FinanceDesktopDashboard.jsx`.
 - Validado de novo: lint limpo, 151 testes, build sem erro.
 - Preview nova: `https://zeroapp-ctnrw5g89-jacksons-projects-7f9c7f12.vercel.app`.
-- **Conferência visual real ainda pendente** — `/app` e `/financas` numa tela ≥1024px, logado.
+- Conferência visual confirmada pelo Jackson. Commitado e pushado (`8d91b12`).
+
+## Atualização 2026-11-30 — Proposta no mockup: tela de lançamentos (blocos retráteis + check simplificado)
+
+- Pedido do Jackson, com screenshot do editor atual: "precisamos remodelar essa tela de lançamentos. o antigo conceito o usuario lança o valor previsto, e com um simples check a aplicacao já marca como realizado, faça com que os blocos principais collapse e uncolapse. Proponha primeiro no mockup uma proposta de tela com usabilidade, e conforme o Guia de Estilo da projeto Finanças do Zero."
+- **Nenhum código real tocado** — proposta construída só no canvas de Design existente (`ZeroApp — Novo Shell Web + Mobile`, página "Light mode"), novo artboard `Financas-Editor-Proposta.dc.html`: https://claude.ai/artifact/6UXvGBqGxGRK4GeMZDpyqn#artboard-Financas-Editor-Proposta
+- Proposta (interativa de verdade no mockup):
+  - Cada bloco (Receitas, Se Pagar Primeiro, Doar, Investimentos, Desfrute, Contas) vira um acordeão: título clicável com seta, recolhido mostra um resumo (quantos itens, quantos realizados, valor total realizado) sem perder contexto.
+  - Cada item só pede o **Previsto**. Marcar o checkbox "Realizado" já copia esse valor pro realizado automaticamente — sem digitar de novo. Se o valor real foi diferente, o campo de realizado fica editável ali mesmo (ajuste opcional).
+- Usei os tokens reais do projeto (`--text #002C63`, `--text2 #666E7A`, `--green #00C853`, Inter/Inter Tight, Material Symbols) em vez de inventar cores novas.
+- **Aguardando feedback do Jackson antes de levar pro código real** (`finance-desktop-editor.jsx`).
+
+## Atualização 2026-11-30 — Início desktop: espaçamento dos cards, atalhos saíram do dashboard e foram pro trilho
+
+- Pedido do Jackson, com 2 screenshots: "os cards estão juntos, mantenha um espaço entre eles igual o mockup, remova os ícones de atalho do dashboard, inclua o ícone meu diagnóstico e patrimônio no menu lateral".
+- **Causa raiz dos cards colados**: `.fz-desktop-content` (`gap:20px`, flex coluna) só aplica esse espaçamento entre seus FILHOS DIRETOS. No Início, o `FinanceDesktopDashboard` (que retorna um fragment com vários cards soltos) estava todo dentro de UM `.fz-desktop-only` — um wrapper `display:block`, não flex — então os cards internos ficavam sem gap nenhum entre si. Corrigido com uma classe nova, `.fz-desktop-stack` (`display:flex;flex-direction:column;gap:20px`), aplicada nesse wrapper.
+- **Atalhos "Onde você quer ir?" removidos do dashboard desktop** (ficavam redundantes — decisão minha da Fase 5.5 que o Jackson pediu pra reverter). Mobile não muda (grid de atalhos continua lá, intocado).
+- **Patrimônio e Meu Diagnóstico adicionados ao trilho lateral** (`DesktopNav`), cobrindo o que os atalhos removidos ofereciam — `/financas/patrimonio` (ícone `account_balance`) logo depois de Finanças, `/diagnostico-completo` (ícone `assignment`) antes de Jornada. Ordem final do trilho: Início, Finanças, Patrimônio, Educação, Comunidade, Meu Diagnóstico, Jornada, e Você no final. Não replicou o `locked`/`lockedHref` que o card de Patrimônio tinha (não é necessário: conferi que `middleware.js` já bloqueia `/financas/patrimonio` no nível de rota pra quem não tem acesso, redirecionando sozinho).
+- Validado: lint limpo, 151 testes, build sem erro.
+- Preview nova: `https://zeroapp-5vdv31w6e-jacksons-projects-7f9c7f12.vercel.app`.
+- **Conferência visual real ainda pendente**.
 - **Nada commitado ainda desta fase** — aguardando autorização do Jackson.

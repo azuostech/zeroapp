@@ -140,25 +140,13 @@ export default function HomeHubPage() {
             </main>
           </div>
 
-          <div className="fz-desktop-only">
+          <div className="fz-desktop-only fz-desktop-stack">
             {/* Fase 5.5 — dashboard financeiro (resumo + gráficos) virou o
                 conteúdo principal do Início no desktop, a pedido do Jackson
-                (ver CLAUDE_HANDOFF.md). Mobile não muda em nada. */}
+                (ver CLAUDE_HANDOFF.md). Mobile não muda em nada. Os atalhos
+                de navegação saíram daqui (Patrimônio e Meu Diagnóstico foram
+                pro trilho lateral; os demais já estavam lá). */}
             <FinanceDesktopDashboard />
-
-            <div className="home-hub-explore-label">ONDE VOCÊ QUER IR?</div>
-            <section className="home-hub-nav-grid" aria-label="Acessos principais">
-              {navigationCards.map((card) => (
-                <NavigationCard
-                  key={card.href}
-                  icon={card.icon}
-                  label={card.label}
-                  href={card.href}
-                  locked={card.locked}
-                  onLockedClick={() => (card.lockedHref ? router.push(card.lockedHref) : setRestrictedModalOpen(true))}
-                />
-              ))}
-            </section>
           </div>
         </div>
       </div>

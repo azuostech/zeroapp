@@ -497,3 +497,13 @@
   top: 0;
   z-index: 5;
 }
+
+/* Fase 5.5: envolve um fragmento com vários cards soltos (como o dashboard
+   financeiro) dentro de um .fz-desktop-only — sem isto eles ficam colados,
+   porque .fz-desktop-only em si não é flex (o gap de .fz-desktop-content só
+   vale pro filho direto dele, e esse filho vira o wrapper inteiro). */
+.fz-desktop-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
