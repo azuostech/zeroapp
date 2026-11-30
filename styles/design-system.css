@@ -466,6 +466,10 @@
   outline-offset: 2px;
 }
 
+.fz-desktop-nav__item--bottom {
+  margin-top: auto;
+}
+
 .fz-desktop-content {
   min-width: 0;
 }
@@ -475,7 +479,6 @@
     flex: 1;
     padding: 24px 48px 48px;
     max-width: 1280px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 20px;

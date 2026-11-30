@@ -210,11 +210,10 @@ export default function PerfilPage() {
 
   return (
     <div className="perfil-screen">
-      <AppHeader />
-
       <div className="fz-desktop-shell">
         <DesktopNav />
         <div className="fz-desktop-content">
+      <AppHeader />
       <main className="perfil-shell page-content">
         <header className="perfil-header">
           <div>

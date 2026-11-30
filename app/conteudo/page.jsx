@@ -46,11 +46,10 @@ export default function ConteudoPage() {
 
   return (
     <div className="conteudo-screen">
-      <AppHeader />
-
       <div className="fz-desktop-shell">
         <DesktopNav />
         <div className="fz-desktop-content">
+      <AppHeader />
       <main className="conteudo-shell">
         <header className="conteudo-header">
           <div>

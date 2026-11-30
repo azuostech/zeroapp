@@ -2717,6 +2717,23 @@ Implementado:
 
 Com isso, Fase 0 a Fase 6 estão todas commitadas. Única coisa pendente no plano: Fase 5, Parte B (toggle dark/light) — pausada a pedido do Jackson ("não mexe com isso agora").
 
+## Atualização 2026-11-29 — 2 ajustes finos no trilho desktop (logo duplicado e ordem do "Você")
+
+- Pedido do Jackson, com 2 screenshots: "a disposição do ícone do projeto está diferente com o mockup, existem dois ícones do logo, o ícone 'VOCÊ' está junto com as funções, deveria estar no final da coluna".
+- **Logo duplicado**: desde a Fase 5.5, o `AppHeader` (sem fundo verde, mas ainda com seu próprio logo+nome "FZ Jackson") ficava lado a lado com o logo "FZ" do `DesktopNav` — dois logos na mesma tela. Escondido `.header-logo` do `AppHeader` em `@media (min-width:1024px)` (só o logo; coins/tier/avatar/logout continuam). `.header-content` passou a `justify-content:flex-end` nesse breakpoint pra esse cluster ficar colado à direita sem o logo à esquerda.
+- **"Você" separado no final da coluna**: `DesktopNav` agora renderiza os 5 itens principais (Início/Finanças/Educação/Comunidade/Jornada) e o item "Você" separado, com a classe `.fz-desktop-nav__item--bottom` (`margin-top:auto`, empurra pro fim da coluna flex) — igual ao mockup.
+- Validado: lint limpo, 151 testes, build sem erro.
+- Preview nova: `https://zeroapp-4vt11zp6g-jacksons-projects-7f9c7f12.vercel.app`.
+
+Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparando mockup vs. app real:
+- **"o ícone do logo deve ficar mais acima, a coluna do menu parece que tem um recuo superior"**: causa raiz — `AppHeader` renderizava ACIMA de `.fz-desktop-shell` (a linha inteira da tela), empurrando o trilho lateral (`DesktopNav`, dentro do shell) pra baixo da altura do header. Corrigido: `AppHeader` passou a ser o primeiro filho de `.fz-desktop-content` (dentro do shell, ao lado do trilho) nas 4 rotas (`/app`, `/jornada`, `/conteudo`, `/perfil`) — agora trilho e header começam na mesma altura, no topo de verdade. Mobile não muda (`.fz-desktop-content` continua sem efeito nenhum abaixo de 1024px).
+- **"o nome do usuário ficou do lado esquerdo... no mockup existe uma saudação e o nome, e do lado direito apenas um círculo com a inicial"**: adicionei uma saudação por horário do dia ("Bom dia/Boa tarde/Boa noite, {nome}") no `AppHeader`, visível só em `@media (min-width:1024px)`, no lugar onde o logo (agora escondido) ficava. Do lado direito, escondi o texto do nome (`.user-name`) e compactei o botão "Sair" pra só ícone (reaproveitei o mesmo tratamento `⎋` que o mobile já usa em telas estreitas) — **a função de sair continua existindo**, só não tem mais o texto "Sair" escrito; é o único jeito de deslogar no app hoje (perfil não tem botão de logout próprio), então mantive sempre visível.
+- **"os cards parecem mais deslocados para a direita, deveriam estar mais à esquerda"**: `.fz-desktop-content` tinha `margin:0 auto`, centralizando o conteúdo dentro do espaço restante (depois do trilho de 76px) — em telas largas isso deixava uma folga desigual (mais vazio a esquerda, contando o trilho, do que a direita). Removido o `margin:0 auto`: conteúdo agora começa colado ao trilho (só com o padding de 48px), sem centralizar.
+- Validado de novo: lint limpo, 151 testes, build sem erro.
+- Preview nova: `https://zeroapp-lgnhwjpwh-jacksons-projects-7f9c7f12.vercel.app`.
+- **Conferência visual real ainda pendente**.
+- **Nada commitado ainda desta fase** — aguardando autorização do Jackson.
+
 ## Atualização 2026-11-29 — Fase 5.5: dashboard financeiro vai pro Início, /financas fica só com os formulários
 
 - Pedido do Jackson, com 3 screenshots (mockup original vs. app real): "na tela original do mockup não tem a barra verde superior e a página principal pode ficar os cards Meus 6 Blocos, Resumo do ano, Saldo por mês, Evolução do Lucro Primeiro como dashboard principal, esses cards saem da tela finanças, deixando apenas os formulários de construção da planilha financeira."

@@ -113,11 +113,11 @@ export default function HomeHubPage() {
 
   return (
     <div className="home-hub-screen">
-      <AppHeader />
-
       <div className="fz-desktop-shell">
         <DesktopNav />
         <div className="fz-desktop-content">
+          <AppHeader />
+
           <div className="fz-mobile-only">
             <main className="home-hub-main page-content">
               <section className="home-hub-finance">

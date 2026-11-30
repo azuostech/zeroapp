@@ -83,11 +83,10 @@ export default function JornadaPage() {
 
   return (
     <div className="jornada-screen">
-      <AppHeader />
-
       <div className="fz-desktop-shell">
         <DesktopNav />
         <div className="fz-desktop-content">
+      <AppHeader />
       <main className="jornada-shell">
         <header className="jornada-header">
           <div>

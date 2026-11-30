@@ -22,6 +22,13 @@ function toTitleCase(value) {
   return lower.charAt(0).toLocaleUpperCase('pt-BR') + lower.slice(1);
 }
 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
 function getFirstName(profile) {
   const fullName = String(profile?.full_name || '').trim();
   if (fullName) {
@@ -121,6 +128,7 @@ export default function AppHeader({ initialProfile = null }) {
   const displayName = profile?.full_name || profile?.email || 'Usuário';
   const shortName = displayName.split(' ')[0] || displayName;
   const firstName = useMemo(() => getFirstName(profile), [profile]);
+  const greeting = useMemo(() => getGreeting(), []);
   const profileTier = String(profile?.tier || 'DESPERTAR').toUpperCase();
   const tierClass = `tier-${profileTier.toLowerCase()}`;
   const logoSrc = theme === 'light' ? '/logo-zeroapp-light.png' : '/logo-zeroapp-dark.png';
@@ -148,6 +156,10 @@ export default function AppHeader({ initialProfile = null }) {
           <Image src={logoSrc} alt="Logo Finanças do Zero" width={36} height={36} priority className="header-logo-img" />
           <span className="header-logo-text">{firstName}</span>
         </Link>
+
+        <span className="header-greeting">
+          {greeting}, {firstName}
+        </span>
 
         <div className="header-actions">
           <Link href={journeyShortcutHref} className="jornada-shortcut-link" aria-label="Abrir jornada (tier)">
@@ -234,6 +246,10 @@ export default function AppHeader({ initialProfile = null }) {
           font-weight: 800;
           letter-spacing: 0.8px;
           color: var(--text-on-green);
+        }
+
+        .header-greeting {
+          display: none;
         }
 
         .header-actions {
@@ -411,7 +427,11 @@ export default function AppHeader({ initialProfile = null }) {
         /* Fase 5.5: o mockup de referência não tem barra verde no desktop —
            reaproveitamos o mesmo AppHeader (perfil/coins/tier/logout
            continuam funcionando, nada de lógica nova) só com uma pele clara
-           em vez da verde. */
+           em vez da verde. O logo FZ some aqui porque o trilho lateral
+           (DesktopNav) já mostra um — dois logos lado a lado destoava do
+           mockup. No lugar dele entra a saudação (como no mockup); à
+           direita fica só coins + avatar (nome e "Sair" viram só ícone,
+           compactos, pra bater com o mockup sem perder a função de sair). */
         @media (min-width: 1024px) {
           .app-header {
             background: transparent;
@@ -421,9 +441,20 @@ export default function AppHeader({ initialProfile = null }) {
             -webkit-backdrop-filter: none;
           }
 
-          .header-logo-text,
-          .user-name {
+          :global(.header-logo) {
+            display: none;
+          }
+
+          .header-greeting {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
             color: var(--text);
+          }
+
+          .user-name {
+            display: none;
           }
 
           :global(.header-coins) {
@@ -445,9 +476,17 @@ export default function AppHeader({ initialProfile = null }) {
           }
 
           .logout-btn {
+            width: 36px;
+            padding: 0;
+            font-size: 0;
             background: var(--bg-card);
             border-color: var(--border);
             color: var(--text);
+          }
+
+          .logout-btn::before {
+            content: '⎋';
+            font-size: 16px;
           }
 
           .logout-btn:hover {
