@@ -2780,5 +2780,4 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - Ajuste pedido pelo Jackson, com print da "primeira versão" (tela mobile original de Meu Mês): quando marcado, o nome do item agora fica riscado (`text-decoration: line-through`, cor `--text3`) — igual ao comportamento antigo. Atualizei primeiro o mockup (`Financas-Editor-Proposta.dc.html`), depois o código real (`ItemRow` em `finance-desktop-editor.jsx`).
 - Validado de novo: lint limpo, 151 testes, build sem erro.
 - Preview nova: `https://zeroapp-1qi6erhev-jacksons-projects-7f9c7f12.vercel.app`.
-- **Conferência visual real ainda pendente** — abrir `/financas` numa tela ≥1024px, logado.
-- **Nada commitado ainda desta fase** — aguardando autorização do Jackson.
+- Conferência visual confirmada pelo Jackson. Commitado e pushado na branch `claude/nice-brahmagupta-qsrhy5` (`e311f85`) — perguntou sobre push direto na `main` antes, mas confirmou manter o fluxo de sempre (branch de desenvolvimento).
