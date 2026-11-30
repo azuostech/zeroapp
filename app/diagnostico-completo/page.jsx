@@ -1,8 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import IrcExperience from '@/components/irc/IrcExperience';
 import { getIrcRequestContext } from '@/src/modules/irc/application/irc-access';
+import { detectPlatformFromUserAgent } from '@/src/lib/platform/platform';
+import { getCapabilities } from '@/src/lib/platform/capabilities';
 import styles from './styles.module.css';
 
 export const metadata = {
@@ -17,6 +20,16 @@ export default async function DiagnosticoCompletoPage() {
   if (!context.ok && context.status === 401) redirect('/?next=/diagnostico-completo');
 
   if (!context.ok) {
+    // Fluxo de compra: App Store 3.1.1 / regra equivalente do Google Play —
+    // sem preço nem botão de compra no app nativo (ver
+    // docs/plano-plataforma-e-shell-v2.md).
+    const headersList = await headers();
+    const platform = detectPlatformFromUserAgent(headersList.get('user-agent'));
+    const capabilities = getCapabilities(platform);
+    if (!capabilities.showUpgradeFlow) {
+      redirect('/acesso-restrito?from=%2Fdiagnostico-completo');
+    }
+
     const checkoutUrl =
       process.env.NEXT_PUBLIC_IRC_CHECKOUT_URL ||
       'https://pay.kiwify.com.br/ukTsTso';

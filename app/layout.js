@@ -4,6 +4,7 @@ import './globals.css';
 import ThemeAssetSync from '@/components/layout/ThemeAssetSync';
 import { ServiceWorkerRegistrar } from '@/components/layout/ServiceWorkerRegistrar';
 import { ToastProvider } from '@/components/providers/ToastProvider';
+import { PlatformProvider } from '@/components/platform/PlatformProvider';
 import StyledJsxRegistry from './registry';
 
 const ICON_VERSION = '20260510d';
@@ -73,6 +74,7 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 5,
   userScalable: true,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
@@ -113,10 +115,12 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <StyledJsxRegistry>
-          <ThemeAssetSync />
-          <ServiceWorkerRegistrar />
-          {children}
-          <ToastProvider />
+          <PlatformProvider>
+            <ThemeAssetSync />
+            <ServiceWorkerRegistrar />
+            {children}
+            <ToastProvider />
+          </PlatformProvider>
         </StyledJsxRegistry>
       </body>
     </html>

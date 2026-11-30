@@ -7,8 +7,11 @@ import {
   buildMentorshipWhatsappUrl
 } from '@/src/lib/commerce/access-offer';
 import { SHAMAR_ENABLED } from '@/src/lib/features';
+import { usePlatform } from '@/hooks/usePlatform';
 
 export default function InterestModal({ isOpen, onClose, program }) {
+  const { capabilities } = usePlatform();
+
   useEffect(() => {
     if (!isOpen) return undefined;
 
@@ -40,20 +43,29 @@ export default function InterestModal({ isOpen, onClose, program }) {
         <h2 id="interest-title">{program.title}</h2>
         <span className="reason">{program.locked_reason || 'Conteúdo exclusivo'}</span>
         <p>
-          {SHAMAR_ENABLED ? (
-            <>Este é um ambiente restrito para alunos. Com o Acesso Básico, você libera a Imersão Finanças do Zero,
-              ferramentas SHAMAR e comunidade por {BASIC_ACCESS_PRICE_LABEL}, pagamento único.</>
+          {capabilities.showUpgradeFlow ? (
+            SHAMAR_ENABLED ? (
+              <>Este é um ambiente restrito para alunos. Com o Acesso Básico, você libera a Imersão Finanças do Zero,
+                ferramentas SHAMAR e comunidade por {BASIC_ACCESS_PRICE_LABEL}, pagamento único.</>
+            ) : (
+              <>Este é um ambiente restrito para alunos. Com o Acesso Básico, você libera a Imersão Finanças do Zero e
+                participa da comunidade por {BASIC_ACCESS_PRICE_LABEL}, pagamento único.</>
+            )
           ) : (
-            <>Este é um ambiente restrito para alunos. Com o Acesso Básico, você libera a Imersão Finanças do Zero e
-              participa da comunidade por {BASIC_ACCESS_PRICE_LABEL}, pagamento único.</>
+            <>Este módulo faz parte da mentoria Finanças do Zero. Ele é liberado automaticamente na sua conta quando
+              você entra na mentoria.</>
           )}
         </p>
-        <a href={BASIC_ACCESS_CHECKOUT_URL} target="_blank" rel="noopener noreferrer" className="primary-cta" onClick={onClose}>
-          Adquirir acesso básico
-        </a>
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="secondary-cta" onClick={onClose}>
-          Falar sobre mentoria
-        </a>
+        {capabilities.showUpgradeFlow ? (
+          <>
+            <a href={BASIC_ACCESS_CHECKOUT_URL} target="_blank" rel="noopener noreferrer" className="primary-cta" onClick={onClose}>
+              Adquirir acesso básico
+            </a>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="secondary-cta" onClick={onClose}>
+              Falar sobre mentoria
+            </a>
+          </>
+        ) : null}
         <button type="button" className="close-button" onClick={onClose}>
           Agora não
         </button>

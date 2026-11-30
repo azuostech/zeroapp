@@ -15,6 +15,7 @@ import { fetchCurrentProfile } from '@/src/lib/client/profile-cache';
 import { INVESTMENTS_ENABLED, SHAMAR_ENABLED } from '@/src/lib/features';
 import { hasPatrimonyAccess, hasStudentAccess } from '@/src/modules/profile/domain/access';
 import { COMMUNITY_WHATSAPP_URL } from '@/src/lib/community/community-link';
+import { usePlatform } from '@/hooks/usePlatform';
 
 const JacksonAIModal = dynamic(() => import('@/components/layout/JacksonAIModal'), {
   ssr: false,
@@ -37,6 +38,7 @@ function nowPeriod() {
 // personalização no header e navegação inferior com atalho MAVF.
 export default function HomeHubPage() {
   const router = useRouter();
+  const { capabilities } = usePlatform();
   const [isIAOpen, setIsIAOpen] = useState(false);
   const [isLoadingFinance, setIsLoadingFinance] = useState(true);
   const [financialData, setFinancialData] = useState(null);
@@ -101,10 +103,14 @@ export default function HomeHubPage() {
 
   const canUseStudentAreas = hasStudentAccess(profile);
   const canUsePatrimony = profile === null || hasPatrimonyAccess(profile);
+  const lockedHrefFor = (origin) =>
+    capabilities.showUpgradeFlow ? '/upgrade' : `/acesso-restrito?from=${encodeURIComponent(origin)}`;
   const navigationCards = [
     { icon: 'account_balance_wallet', label: 'Finanças', href: '/financas' },
-    { icon: 'account_balance', label: 'Patrimônio', href: '/financas/patrimonio', locked: !canUsePatrimony, lockedHref: '/upgrade' },
-    ...(INVESTMENTS_ENABLED ? [{ icon: 'trending_up', label: 'Investimentos', href: '/financas/investimentos', locked: !canUsePatrimony, lockedHref: '/upgrade' }] : []),
+    { icon: 'account_balance', label: 'Patrimônio', href: '/financas/patrimonio', locked: !canUsePatrimony, lockedHref: lockedHrefFor('/financas/patrimonio') },
+    ...(INVESTMENTS_ENABLED
+      ? [{ icon: 'trending_up', label: 'Investimentos', href: '/financas/investimentos', locked: !canUsePatrimony, lockedHref: lockedHrefFor('/financas/investimentos') }]
+      : []),
     { icon: 'school', label: 'Educação', href: '/conteudo' },
     { icon: 'assignment', label: 'Meu Diagnóstico', href: '/diagnostico-completo' },
     { icon: 'forum', label: 'Comunidade', href: COMMUNITY_WHATSAPP_URL },

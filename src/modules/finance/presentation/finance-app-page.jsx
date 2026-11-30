@@ -19,6 +19,7 @@ import {
 import { COMMUNITY_WHATSAPP_URL } from '@/src/lib/community/community-link';
 import { SHAMAR_ENABLED } from '@/src/lib/features';
 import { shouldApplyFinancialLoad } from '@/src/modules/finance/application/financial-load-guard';
+import { usePlatform } from '@/hooks/usePlatform';
 
 const THEME_KEY = 'zeroapp-theme';
 const ALLOWED_MAVF_TIERS = ['MOVIMENTO', 'ACELERACAO', 'AUTOGOVERNO'];
@@ -140,6 +141,7 @@ export default function FinanceAppPage({
   focusSectionId = null,
   showJourneySections = true
 }) {
+  const { capabilities } = usePlatform();
   const [canAccessMavf, setCanAccessMavf] = useState(false);
   const [canAccessPatrimony, setCanAccessPatrimony] = useState(false);
   const [hasActiveMavfSession, setHasActiveMavfSession] = useState(false);
@@ -2063,7 +2065,13 @@ export default function FinanceAppPage({
           {!adminMode ? (
             <a
               className="btn btn-outline"
-              href={canAccessPatrimony ? '/financas/patrimonio' : '/upgrade'}
+              href={
+                canAccessPatrimony
+                  ? '/financas/patrimonio'
+                  : capabilities.showUpgradeFlow
+                    ? '/upgrade'
+                    : '/acesso-restrito?from=%2Ffinancas%2Fpatrimonio'
+              }
             >
               🏛️ Patrimônio
             </a>
@@ -2297,7 +2305,9 @@ export default function FinanceAppPage({
               </a>
             </div>
 
-            <p className="perfil-copy">Tem um código do Workshop? Resgate para desbloquear MOVIMENTO e ganhar +500 coins.</p>
+            {capabilities.allowCodeRedemption ? (
+              <p className="perfil-copy">Tem um código do Workshop? Resgate para desbloquear MOVIMENTO e ganhar +500 coins.</p>
+            ) : null}
 
             <div className="perfil-menu-list">
               {PROFILE_MENU_ITEMS.map((item) => (
@@ -2312,6 +2322,7 @@ export default function FinanceAppPage({
               ))}
             </div>
 
+            {capabilities.allowCodeRedemption ? (
             <form className="perfil-redeem-form" onSubmit={handleRedeemWorkshop}>
               <input
                 type="text"
@@ -2325,6 +2336,7 @@ export default function FinanceAppPage({
                 {redeemLoading ? 'Resgatando...' : 'Resgatar'}
               </button>
             </form>
+            ) : null}
           </section>
         ) : null}
       </main>

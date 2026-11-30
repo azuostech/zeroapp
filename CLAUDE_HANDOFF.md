@@ -2781,3 +2781,31 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - Validado de novo: lint limpo, 151 testes, build sem erro.
 - Preview nova: `https://zeroapp-1qi6erhev-jacksons-projects-7f9c7f12.vercel.app`.
 - Conferência visual confirmada pelo Jackson. Commitado e pushado na branch `claude/nice-brahmagupta-qsrhy5` (`e311f85`) — perguntou sobre push direto na `main` antes, mas confirmou manter o fluxo de sempre (branch de desenvolvimento).
+
+## Atualização 2026-11-30 — Camada de plataforma (web/iOS/Android), Etapa A do prompt "Base multiplataforma + Shell v2"
+
+- Jackson trouxe um prompt grande ("CODEX PROMPT") pedindo: (1) detectar se o acesso vem da web, iOS (Capacitor) ou Android, sem nunca deixar a plataforma decidir acesso (tier/admin/RLS continuam 100% no servidor); (2) esconder preço/compra/resgate de código no nativo (regra App Store 3.1.1); (3) depois, um shell v2 (header fixo + tab bar) atrás de feature flag. Duas etapas — esta atualização cobre só a Etapa A.
+- Plano completo, achados da investigação e decisões em `docs/plano-plataforma-e-shell-v2.md` — **ler esse arquivo antes de continuar pra Etapa B ou qualquer coisa relacionada a plataforma/multiplataforma**.
+- Antes de escrever código, levantei 4 perguntas pro Jackson (o próprio prompt pede pra parar e perguntar quando for ambíguo) e ele confirmou: manter a branch única do projeto (não criar `feature/app-v2-multiplataforma`); detectar a plataforma só no cliente (não usar `headers()` no layout raiz — isso tornaria ~35 páginas hoje estáticas em dinâmicas); `TabBarV2` (futura, Etapa B) só com as 3 abas fixas do prompt; ícones Material Symbols (não lucide-react, que já é dependência mas só usado em telas de mídia).
+- **Novo**: `src/lib/platform/platform.js` (detecção web/ios/android via user-agent no servidor, via `window.Capacitor` no cliente) + `capabilities.js` (o que cada plataforma pode mostrar: preço, fluxo de upgrade, resgate de código, compartilhar nativo, push — nunca controle de acesso) + `PlatformProvider`/`usePlatform` (contexto React, detecção só no cliente) + `app/acesso-restrito/page.jsx` (tela que substitui `/upgrade` no nativo).
+- **Alterado**: `middleware.js` (detecção + os 3 redirects de tier pra `/upgrade` viram condicionais), `app/layout.js` (Provider + `maximumScale:5`), `styles/theme.css` (tokens de safe-area), `RestrictedAccessModal`/`InterestModal` (preço e CTA de compra condicionados), `app/app/page.js` (links de Patrimônio/Investimentos sem acesso), `finance-app-page.jsx` (3 pontos cirúrgicos: link de Patrimônio, e o formulário de resgate de código do Workshop — que descobri estar embutido nessa tela mobile, não ser uma página separada), `app/diagnostico-completo/page.jsx` (achado durante a investigação: tela de venda com preço R$ 47,90 que também precisava da mesma regra).
+- Validado: lint limpo, **165 testes** (151 + 14 novos), build sem erro — **confirmado no output que nenhuma página estática virou dinâmica** (a preocupação que o próprio prompt já levantava).
+- Preview: `https://zeroapp-9fku3rhco-jacksons-projects-7f9c7f12.vercel.app`.
+- Entrega completa (arquivos, grep da seção A.5 com justificativa de cada ocorrência restante, itens [A CONFIRMAR], desvios do prompt) no final de `docs/plano-plataforma-e-shell-v2.md`.
+- **Conferência visual real ainda pendente** — testar trocando o User-Agent (DevTools → Network conditions) pra algo terminando em `FDZApp/ios`, seguindo a tabela A1-A8 do prompt original.
+- **Nada commitado ainda** — aguardando autorização do Jackson. Etapa B (shell v2 atrás de flag) só começa depois da Etapa A validada e commitada.
+
+## Atualização 2026-11-30 — Referência visual oficial registrada + correção na tela de acesso restrito
+
+- Jackson apontou o canvas "ZeroApp — Novo Shell Web + Mobile" (`https://claude.ai/artifact/6UXvGBqGxGRK4GeMZDpyqn`, página "Estudo App Store") como **referência visual oficial** pras telas mobile v2 — registrado em `docs/plano-plataforma-e-shell-v2.md`. Pedido: implementar batendo visualmente com o mockup, usando os componentes/convenções deste código (não copiar a marcação do mockup).
+- Lendo o mockup `Acesso-Restrito-Light.dc.html`, achei que a variante web tinha texto e botão diferentes do que eu tinha assumido na Etapa A: **"Tenho um código"** (revela um formulário de resgate), não um link pra `/upgrade`. Corrigido em `app/acesso-restrito/page.jsx` — reaproveita a mesma API `/api/workshop/redeem` que `finance-app-page.jsx` já usa (mesmo mapeamento de erros, mesmo evento `zero:coins-updated`).
+- Também extraí specs concretas do mockup pra quando a Etapa B (header fixo + tab bar) começar — detalhes em `docs/plano-plataforma-e-shell-v2.md`.
+- Validado: lint limpo, 165 testes, build sem erro.
+- Preview: `https://zeroapp-ojdvn6xim-jacksons-projects-7f9c7f12.vercel.app`.
+- **Nada commitado ainda** — ainda dentro da Etapa A, aguardando autorização do Jackson.
+
+## Atualização 2026-11-30 — Leitura completa do mockup mobile (13 telas) + achado sobre paleta
+
+- Terminei de ler as 13 telas "claro" do mockup ("Estudo App Store": Home, TabBar, Perfil, Acesso Restrito, Meu Mês, Bloco Contas, Conquistas, Educação, Patrimônio, Investimentos, Minha Vida/Roda, Meu Diagnóstico, Jackson AI). Resumo de cada uma e o que isso implica pra Etapa C, em `docs/plano-plataforma-e-shell-v2.md`.
+- **Achado que precisa de confirmação do Jackson antes da Etapa C**: esse mockup usa uma paleta e tipografia diferentes das que o projeto já aprovou e tem em produção hoje (Fase 1, B3-inspired — `--text` navy `#002C63`, Inter/Inter Tight). O mockup usa `#16261D`/Sora. Minha leitura: é uma exploração de layout, não deve substituir a paleta já aprovada — vou implementar com os tokens reais (`var(--text)`, `var(--green)` etc.), batendo só a estrutura/interação com o mockup. **Aguardando confirmação do Jackson** antes de começar a Etapa C.
+- Nada commitado ainda — ainda dentro da Etapa A (platform layer), que segue pendente de autorização pro commit.

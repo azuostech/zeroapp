@@ -3,6 +3,12 @@
 /* NAO editar sem atualizar o mockup de referencia */
 
 :root {
+  /* Safe areas (notch/home indicator) — 0px na web, preenchido pelo
+     navegador/app nativo quando existir. Plataforma e Shell v2
+     (docs/plano-plataforma-e-shell-v2.md). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
   /* Verde primario */
   --green: #00C853;
   --green-dark: #00A846;

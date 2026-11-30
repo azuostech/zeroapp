@@ -2,6 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { INVESTMENTS_ENABLED, SHAMAR_ENABLED } from '@/src/lib/features';
 import { hasDiagnosticAccess, hasStudentAccess } from '@/src/modules/profile/domain/access';
+import { detectPlatformFromUserAgent } from '@/src/lib/platform/platform';
+import { getCapabilities } from '@/src/lib/platform/capabilities';
 
 const ROOT_PATH = '/';
 const FINANCE_TIERS = new Set(['MOVIMENTO', 'ACELERACAO', 'AUTOGOVERNO']);
@@ -72,8 +74,24 @@ export async function middleware(request) {
   const protectedPage = !isPortalArea && (isAppArea || isAdminArea || isContentArea || isFinanceArea || isJacksonArea || isIrcArea || studentOnlyPage);
   const protectedApi = !isPortalApi && (isFinanceApi || isPatrimonyApi || isInvestmentsApi || isAdminApi || isIrcApi || studentOnlyApi);
 
+  // Plataforma: só muda apresentação e regras de loja (ver
+  // docs/plano-plataforma-e-shell-v2.md). Nunca decide tier/admin/RLS — isso
+  // continua abaixo, igual a sempre. User-agent pode ser falsificado; a
+  // checagem aqui é pra compliance de loja (App Store 3.1.1), não segurança.
+  const platform = detectPlatformFromUserAgent(request.headers.get('user-agent'));
+  const capabilities = getCapabilities(platform);
+  const upgradeRedirectTarget = capabilities.showUpgradeFlow ? '/upgrade' : '/acesso-restrito';
+  const isUpgradeArea = pathname === '/upgrade' || pathname.startsWith('/upgrade/');
+
   if (isCommunityApi) {
     return jsonError('community_discontinued', 410);
+  }
+
+  // No nativo (iOS/Android), a App Store/Play Store não permitem fluxo de
+  // compra ou preço no app — quem for direto pra /upgrade cai em
+  // /acesso-restrito, que não fala de preço.
+  if (!capabilities.showUpgradeFlow && isUpgradeArea) {
+    return redirect(request, '/acesso-restrito');
   }
 
   // SHAMAR oculto: bloqueia aluno e admin enquanto a flag estiver desligada
@@ -174,18 +192,18 @@ export async function middleware(request) {
 
   const profileTier = String(profile.tier || 'DESPERTAR').toUpperCase();
   if (isFinanceArea && !isAdmin && !FINANCE_TIERS.has(profileTier) && !hasDiagnosticAccess(profile)) {
-    return redirect(request, '/upgrade');
+    return redirect(request, upgradeRedirectTarget);
   }
 
   // Gestão de Patrimônio: MOVIMENTO+ (comprador só do Diagnóstico NÃO acessa)
   if (isPatrimonyArea && !isAdmin && !FINANCE_TIERS.has(profileTier)) {
-    return redirect(request, '/upgrade');
+    return redirect(request, upgradeRedirectTarget);
   }
   if (isPatrimonyApi && !isAdmin && !FINANCE_TIERS.has(profileTier)) {
     return jsonError('tier_required', 403);
   }
   if (isInvestmentsArea && !isAdmin && !FINANCE_TIERS.has(profileTier)) {
-    return redirect(request, '/upgrade');
+    return redirect(request, upgradeRedirectTarget);
   }
   if (isInvestmentsApi && !isAdmin && !FINANCE_TIERS.has(profileTier)) {
     return jsonError('tier_required', 403);
