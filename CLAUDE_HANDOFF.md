@@ -2766,5 +2766,19 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - **Patrimônio e Meu Diagnóstico adicionados ao trilho lateral** (`DesktopNav`), cobrindo o que os atalhos removidos ofereciam — `/financas/patrimonio` (ícone `account_balance`) logo depois de Finanças, `/diagnostico-completo` (ícone `assignment`) antes de Jornada. Ordem final do trilho: Início, Finanças, Patrimônio, Educação, Comunidade, Meu Diagnóstico, Jornada, e Você no final. Não replicou o `locked`/`lockedHref` que o card de Patrimônio tinha (não é necessário: conferi que `middleware.js` já bloqueia `/financas/patrimonio` no nível de rota pra quem não tem acesso, redirecionando sozinho).
 - Validado: lint limpo, 151 testes, build sem erro.
 - Preview nova: `https://zeroapp-5vdv31w6e-jacksons-projects-7f9c7f12.vercel.app`.
-- **Conferência visual real ainda pendente**.
+- Conferência visual confirmada pelo Jackson. Commitado e pushado (`8d4b6b1`).
+
+## Atualização 2026-11-30 — Editor de Finanças: blocos retráteis + check simplificado (levado do mockup pro código real)
+
+- Autorizado por: "pode implementar a proposta do mockup (blocos retráteis + check que já marca realizado) no código real do editor de Finanças".
+- Tudo em `src/modules/finance/presentation/finance-desktop-editor.jsx` (só esse arquivo mudou):
+  - **Blocos retráteis**: `BlocoHeader` novo (botão clicável com seta `expand_more`/`chevron_right` + resumo "N itens · M de N realizados") substitui o `CardHeader` estático nos 6 blocos (5 simples + Contas). Estado `blocosExpandidos` no componente principal — **todos abertos por padrão** (decisão minha: preservar exatamente o que o usuário já vê hoje ao abrir o mês; colapsar é uma ação a mais que ele escolhe fazer, não um estado inicial que esconde dados). Contas usa o resumo agregado de todas as subcategorias de todos os grupos.
+  - **Check simplifica o realizado**: o campo "Realizado" só aparece (editável, destacado em verde) depois que o checkbox é marcado — antes disso, só "Nome" + "Previsto" + checkbox. Reaproveitei a lógica que **já existia** no `onToggleRealized` (`item.valor_realizado || item.valor_previsto || '0'`) — o auto-preenchimento do valor previsto pro realizado já acontecia nos bastidores; faltava só a tela deixar de pedir dois valores à primeira vista. "Previsto" continua sempre editável mesmo depois de marcado (não tornei read-only — não foi pedido, e evita tirar uma função que já existia).
+  - **Nenhuma mudança na API/contrato**: a chamada `toggle_realized` e o POST de salvamento continuam exatamente iguais; só a camada de apresentação mudou.
+- Validado: lint limpo, 151 testes (nenhum novo necessário — mudança é só JSX/apresentação, sem lógica pura nova), build sem erro.
+- Preview nova: `https://zeroapp-b9yludhb5-jacksons-projects-7f9c7f12.vercel.app`.
+- Ajuste pedido pelo Jackson, com print da "primeira versão" (tela mobile original de Meu Mês): quando marcado, o nome do item agora fica riscado (`text-decoration: line-through`, cor `--text3`) — igual ao comportamento antigo. Atualizei primeiro o mockup (`Financas-Editor-Proposta.dc.html`), depois o código real (`ItemRow` em `finance-desktop-editor.jsx`).
+- Validado de novo: lint limpo, 151 testes, build sem erro.
+- Preview nova: `https://zeroapp-1qi6erhev-jacksons-projects-7f9c7f12.vercel.app`.
+- **Conferência visual real ainda pendente** — abrir `/financas` numa tela ≥1024px, logado.
 - **Nada commitado ainda desta fase** — aguardando autorização do Jackson.

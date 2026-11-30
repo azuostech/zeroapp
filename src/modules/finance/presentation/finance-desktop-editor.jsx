@@ -16,7 +16,7 @@ import {
   getPreviousPeriod,
   getNextPeriod
 } from '@/src/modules/finance/application/finance-month-editor';
-import Card, { CardHeader } from '@/components/design-system/Card';
+import Card from '@/components/design-system/Card';
 
 const MESES_LABEL = [
   '',
@@ -90,7 +90,35 @@ function emitCoinsAwardFeedback(payload) {
   }
 }
 
+function resumoBloco(itens) {
+  const total = itens.length;
+  if (total === 0) return 'Nenhum item ainda';
+  const realizados = itens.filter((item) => item.realized).length;
+  return `${total} ${total === 1 ? 'item' : 'itens'} · ${realizados} de ${total} realizados`;
+}
+
+function BlocoHeader({ titulo, resumo, expanded, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={expanded}
+      className="fz-card__header"
+      style={{ width: '100%', background: 'none', border: 0, padding: 0, margin: '0 0 16px', cursor: 'pointer', textAlign: 'left' }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <span className="material-symbols-outlined" aria-hidden="true" style={{ color: 'var(--text2)' }}>
+          {expanded ? 'expand_more' : 'chevron_right'}
+        </span>
+        <h2 className="fz-card__titulo">{titulo}</h2>
+      </span>
+      <span style={{ fontSize: 12, color: 'var(--text3)', whiteSpace: 'nowrap' }}>{resumo}</span>
+    </button>
+  );
+}
+
 function ItemRow({ item, onFieldChange, onToggleRealized, onRemove }) {
+  const realized = Boolean(item.realized);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
       <input
@@ -99,7 +127,11 @@ function ItemRow({ item, onFieldChange, onToggleRealized, onRemove }) {
         placeholder="Descrição"
         value={item.nome || ''}
         onChange={(event) => onFieldChange('nome', event.target.value)}
-        style={{ flex: 2 }}
+        style={{
+          flex: 2,
+          textDecoration: realized ? 'line-through' : 'none',
+          color: realized ? 'var(--text3)' : 'var(--text)'
+        }}
       />
       <input
         className="input"
@@ -110,20 +142,30 @@ function ItemRow({ item, onFieldChange, onToggleRealized, onRemove }) {
         onChange={(event) => onFieldChange('valor_previsto', event.target.value)}
         style={{ flex: 1, width: 120 }}
       />
-      <input
-        className="input"
-        type="text"
-        inputMode="decimal"
-        placeholder="Realizado"
-        value={item.valor_realizado ?? ''}
-        onChange={(event) => onFieldChange('valor_realizado', event.target.value)}
-        disabled={!item.realized}
-        style={{ flex: 1, width: 120 }}
-      />
+      {realized ? (
+        <input
+          className="input"
+          type="text"
+          inputMode="decimal"
+          placeholder="Realizado"
+          value={item.valor_realizado ?? ''}
+          onChange={(event) => onFieldChange('valor_realizado', event.target.value)}
+          style={{
+            flex: 1,
+            width: 120,
+            borderColor: 'var(--green-mid)',
+            background: 'var(--green-dim)',
+            color: 'var(--green-dark)',
+            fontWeight: 700
+          }}
+        />
+      ) : (
+        <div style={{ flex: 1, width: 120 }} aria-hidden="true" />
+      )}
       <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--text2)', whiteSpace: 'nowrap' }}>
         <input
           type="checkbox"
-          checked={Boolean(item.realized)}
+          checked={realized}
           onChange={(event) => onToggleRealized(event.target.checked)}
         />
         Realizado
@@ -142,31 +184,37 @@ function ItemRow({ item, onFieldChange, onToggleRealized, onRemove }) {
   );
 }
 
-function BlocoSimples({ titulo, itens, onAdd, onFieldChange, onToggleRealized, onRemove }) {
+function BlocoSimples({ titulo, itens, expanded, onToggle, onAdd, onFieldChange, onToggleRealized, onRemove }) {
   return (
     <Card>
-      <CardHeader titulo={titulo} />
-      {itens.length === 0 ? <p style={{ fontSize: 13, color: 'var(--text3)' }}>Nenhum item ainda.</p> : null}
-      {itens.map((item, index) => (
-        <ItemRow
-          key={index}
-          item={item}
-          onFieldChange={(field, value) => onFieldChange(index, field, value)}
-          onToggleRealized={(realized) => onToggleRealized(index, realized, item.valor_realizado || item.valor_previsto || '0')}
-          onRemove={() => onRemove(index)}
-        />
-      ))}
-      <button type="button" className="btn-secondary" onClick={onAdd} style={{ marginTop: 10, width: 'auto', padding: '8px 16px' }}>
-        + Adicionar item
-      </button>
+      <BlocoHeader titulo={titulo} resumo={resumoBloco(itens)} expanded={expanded} onToggle={onToggle} />
+      {expanded ? (
+        <>
+          {itens.length === 0 ? <p style={{ fontSize: 13, color: 'var(--text3)' }}>Nenhum item ainda.</p> : null}
+          {itens.map((item, index) => (
+            <ItemRow
+              key={index}
+              item={item}
+              onFieldChange={(field, value) => onFieldChange(index, field, value)}
+              onToggleRealized={(realized) => onToggleRealized(index, realized, item.valor_realizado || item.valor_previsto || '0')}
+              onRemove={() => onRemove(index)}
+            />
+          ))}
+          <button type="button" className="btn-secondary" onClick={onAdd} style={{ marginTop: 10, width: 'auto', padding: '8px 16px' }}>
+            + Adicionar item
+          </button>
+        </>
+      ) : null}
     </Card>
   );
 }
 
-function BlocoContas({ grupos, onAddGrupo, onRemoveGrupo, onGrupoNomeChange, onAddSubcat, onFieldChange, onToggleRealized, onRemoveSubcat }) {
+function BlocoContas({ grupos, expanded, onToggle, onAddGrupo, onRemoveGrupo, onGrupoNomeChange, onAddSubcat, onFieldChange, onToggleRealized, onRemoveSubcat }) {
   return (
     <Card>
-      <CardHeader titulo="4. Pagar as Contas" />
+      <BlocoHeader titulo="4. Pagar as Contas" resumo={resumoBloco(grupos.flatMap((grupo) => grupo.subcats || []))} expanded={expanded} onToggle={onToggle} />
+      {expanded ? (
+        <>
       {grupos.length === 0 ? <p style={{ fontSize: 13, color: 'var(--text3)' }}>Nenhuma categoria ainda.</p> : null}
       {grupos.map((grupo, grupoIndex) => (
         <div key={grupoIndex} style={{ marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid var(--border)' }}>
@@ -214,6 +262,8 @@ function BlocoContas({ grupos, onAddGrupo, onRemoveGrupo, onGrupoNomeChange, onA
       <button type="button" className="btn-secondary" onClick={onAddGrupo} style={{ width: 'auto', padding: '8px 16px' }}>
         + Adicionar categoria
       </button>
+        </>
+      ) : null}
     </Card>
   );
 }
@@ -226,6 +276,11 @@ export default function FinanceDesktopEditor() {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading');
   const [saveStatus, setSaveStatus] = useState('idle');
+  const [blocosExpandidos, setBlocosExpandidos] = useState({});
+
+  const alternarBloco = useCallback((key) => {
+    setBlocosExpandidos((atual) => ({ ...atual, [key]: atual[key] === false ? true : false }));
+  }, []);
 
   useEffect(() => {
     let ativo = true;
@@ -347,6 +402,8 @@ export default function FinanceDesktopEditor() {
           key={key}
           titulo={titulo}
           itens={data[key] || []}
+          expanded={blocosExpandidos[key] !== false}
+          onToggle={() => alternarBloco(key)}
           onAdd={() => setData(addSimpleItem(data, key))}
           onFieldChange={(index, field, value) => aplicarEdicao(updateSimpleItemField(data, key, index, field, value))}
           onToggleRealized={(index, realized, valorRealizado) =>
@@ -358,6 +415,8 @@ export default function FinanceDesktopEditor() {
 
       <BlocoContas
         grupos={data.contas || []}
+        expanded={blocosExpandidos.contas !== false}
+        onToggle={() => alternarBloco('contas')}
         onAddGrupo={() => setData(addContaGroup(data))}
         onRemoveGrupo={(grupoIndex) => aplicarEdicao(removeContaGroup(data, grupoIndex))}
         onGrupoNomeChange={(grupoIndex, nome) => aplicarEdicao(updateContaGroupField(data, grupoIndex, 'nome', nome))}
