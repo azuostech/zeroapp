@@ -2819,5 +2819,5 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - **Decisão extra, resolvendo um conflito real com o shell desktop que já existe** (não estava na spec original): `AppHeaderV2`/`TabBarV2` só aparecem abaixo de 1024px — acima disso o shell desktop (trilho lateral + header com pele clara, Fase 4/5) continua mandando, sem depender da flag. Motivo: o app nativo nunca roda em telas largas, e sem essa regra testar a v2 num navegador largo quebraria o layout dentro da coluna do shell desktop. Detalhes em `docs/plano-plataforma-e-shell-v2.md`.
 - Validado: lint limpo, **170 testes** (165 + 5 novos), build sem erro — nenhuma página estática virou dinâmica.
 - Preview: `https://zeroapp-2jp38m97g-jacksons-projects-7f9c7f12.vercel.app` — pra testar: `/app?ui=v2` grava o cookie (numa tela ≥1024px não muda nada, de propósito); `/app?ui=v1` volta ao legado.
-- **Conferência visual real ainda pendente**.
-- **Nada commitado ainda** — aguardando autorização do Jackson.
+- **Etapa B commitada e pushada** (`5937e8b`), autorizado pelo Jackson. Com isso, Etapas A e B do prompt "Base multiplataforma + Shell v2" estão completas e commitadas.
+- Próximo (fora do escopo deste prompt, prompts futuros): Etapa C (Home v2 + Meu Mês com os 6 blocos em acordeão), Etapa D (Patrimônio/Investimentos/Minha Vida/Educação/Conquistas/Jackson AI em v2, Perfil + exclusão de conta), Etapa E (Capacitor iOS), Etapa F (Capacitor Android). Nenhuma começou ainda.
