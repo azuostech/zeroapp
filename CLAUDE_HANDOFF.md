@@ -2821,3 +2821,15 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - Preview: `https://zeroapp-2jp38m97g-jacksons-projects-7f9c7f12.vercel.app` — pra testar: `/app?ui=v2` grava o cookie (numa tela ≥1024px não muda nada, de propósito); `/app?ui=v1` volta ao legado.
 - **Etapa B commitada e pushada** (`5937e8b`), autorizado pelo Jackson. Com isso, Etapas A e B do prompt "Base multiplataforma + Shell v2" estão completas e commitadas.
 - Próximo (fora do escopo deste prompt, prompts futuros): Etapa C (Home v2 + Meu Mês com os 6 blocos em acordeão), Etapa D (Patrimônio/Investimentos/Minha Vida/Educação/Conquistas/Jackson AI em v2, Perfil + exclusão de conta), Etapa E (Capacitor iOS), Etapa F (Capacitor Android). Nenhuma começou ainda.
+
+## Atualização 2026-12-01 — Início v2 + Meu Mês v2 (Etapa C, parcial)
+
+- Etapa C do prompt original: Home v2 + Meu Mês com Previsto × Realizado em acordeão.
+- **Novo**: `components/home/v2/HomeContentV2.jsx` (busca Jackson AI, card "Meu Mês" só com o realizado, grid de 4 ferramentas com cadeado, linha Comunidade/WhatsApp) + `src/modules/finance/presentation/v2/MeuMesV2.jsx` (os 6 blocos em acordeão, um aberto por vez, navegação de mês, saldo previsto×realizado com veredito).
+- **Reaproveitado sem mudança nenhuma**: as funções puras de edição (`finance-month-editor.js`) e o contrato de API (`/api/finance/month`, incluindo `toggle_realized` que preserva ZeroCoins) que já existiam pro editor desktop — zero risco novo de backend.
+- **Alterado**: `app/app/page.js` e `app/financas/page.js` ganharam um branch `uiV2` dentro de `.fz-mobile-only`. Desktop não muda em nada.
+- **Simplificação consciente** (documentada em `docs/plano-plataforma-e-shell-v2.md`): ao abrir um bloco, mostro a lista completa editável em vez da prévia de 3 pendentes + "ver todos" do mockup — funcionalidade de preencher o mês é o que importa; e não inventei datas de vencimento nos itens pendentes porque o schema real não tem esse campo.
+- Validado: lint limpo, 170 testes (nenhum novo — é só apresentação), build sem erro, `/app` e `/financas` continuam estáticas.
+- Preview: `https://zeroapp-94htfx6z0-jacksons-projects-7f9c7f12.vercel.app` — testar `/app?ui=v2` numa tela estreita.
+- **Conferência visual real ainda pendente**.
+- **Nada commitado ainda** — aguardando autorização do Jackson.

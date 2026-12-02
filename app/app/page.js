@@ -10,6 +10,7 @@ import FAB from '@/components/layout/FAB';
 import NavigationCard from '@/components/layout/NavigationCard';
 import DesktopNav from '@/components/design-system/DesktopNav';
 import FinanceDesktopDashboard from '@/components/finance/FinanceDesktopDashboard';
+import HomeContentV2 from '@/components/home/v2/HomeContentV2';
 import RestrictedAccessModal from '@/components/layout/RestrictedAccessModal';
 import { fetchCurrentProfile } from '@/src/lib/client/profile-cache';
 import { INVESTMENTS_ENABLED, SHAMAR_ENABLED } from '@/src/lib/features';
@@ -38,7 +39,7 @@ function nowPeriod() {
 // personalização no header e navegação inferior com atalho MAVF.
 export default function HomeHubPage() {
   const router = useRouter();
-  const { capabilities } = usePlatform();
+  const { capabilities, uiV2 } = usePlatform();
   const [isIAOpen, setIsIAOpen] = useState(false);
   const [isLoadingFinance, setIsLoadingFinance] = useState(true);
   const [financialData, setFinancialData] = useState(null);
@@ -117,6 +118,35 @@ export default function HomeHubPage() {
     ...(SHAMAR_ENABLED ? [{ icon: 'shield', label: 'SHAMAR', href: '/shamar', locked: !canUseStudentAreas }] : [])
   ];
 
+  // Início v2 (Etapa C): grid de ferramentas fixo em 4 itens, batendo com o
+  // mockup — Educação virou aba da TabBarV2, Meu Diagnóstico vai pra dentro
+  // de Minha Vida quando essa tela for redesenhada (Etapa D, ainda não
+  // feita), Comunidade é a linha própria abaixo do grid.
+  const toolsV2 = [
+    { key: 'meumes', icon: 'calendar_month', label: 'Meu Mês', href: '/financas', locked: false, lockedHref: '/financas' },
+    {
+      key: 'patrimonio',
+      icon: 'account_balance',
+      label: 'Patrimônio',
+      href: '/financas/patrimonio',
+      locked: !canUsePatrimony,
+      lockedHref: lockedHrefFor('/financas/patrimonio')
+    },
+    ...(INVESTMENTS_ENABLED
+      ? [
+          {
+            key: 'investimentos',
+            icon: 'trending_up',
+            label: 'Investimentos',
+            href: '/financas/investimentos',
+            locked: !canUsePatrimony,
+            lockedHref: lockedHrefFor('/financas/investimentos')
+          }
+        ]
+      : []),
+    { key: 'vida', icon: 'spa', label: 'Minha Vida', href: '/mavf', locked: !canUseStudentAreas, lockedHref: lockedHrefFor('/mavf') }
+  ];
+
   return (
     <div className="home-hub-screen">
       <div className="fz-desktop-shell">
@@ -125,25 +155,34 @@ export default function HomeHubPage() {
           <AppHeader />
 
           <div className="fz-mobile-only">
-            <main className="home-hub-main page-content">
-              <section className="home-hub-finance">
-                <FinanceSummaryCard data={financialData || {}} mes={period.month} ano={period.year} isLoading={isLoadingFinance} />
-              </section>
+            {uiV2 ? (
+              <HomeContentV2
+                financialData={financialData || {}}
+                isLoadingFinance={isLoadingFinance}
+                tools={toolsV2}
+                communityHref={COMMUNITY_WHATSAPP_URL}
+              />
+            ) : (
+              <main className="home-hub-main page-content">
+                <section className="home-hub-finance">
+                  <FinanceSummaryCard data={financialData || {}} mes={period.month} ano={period.year} isLoading={isLoadingFinance} />
+                </section>
 
-              <div className="home-hub-explore-label">ONDE VOCÊ QUER IR?</div>
-              <section className="home-hub-nav-grid" aria-label="Acessos principais">
-                {navigationCards.map((card) => (
-                  <NavigationCard
-                    key={card.href}
-                    icon={card.icon}
-                    label={card.label}
-                    href={card.href}
-                    locked={card.locked}
-                    onLockedClick={() => (card.lockedHref ? router.push(card.lockedHref) : setRestrictedModalOpen(true))}
-                  />
-                ))}
-              </section>
-            </main>
+                <div className="home-hub-explore-label">ONDE VOCÊ QUER IR?</div>
+                <section className="home-hub-nav-grid" aria-label="Acessos principais">
+                  {navigationCards.map((card) => (
+                    <NavigationCard
+                      key={card.href}
+                      icon={card.icon}
+                      label={card.label}
+                      href={card.href}
+                      locked={card.locked}
+                      onLockedClick={() => (card.lockedHref ? router.push(card.lockedHref) : setRestrictedModalOpen(true))}
+                    />
+                  ))}
+                </section>
+              </main>
+            )}
           </div>
 
           <div className="fz-desktop-only fz-desktop-stack">

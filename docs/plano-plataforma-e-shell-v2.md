@@ -232,3 +232,33 @@ Preview: `https://zeroapp-2jp38m97g-jacksons-projects-7f9c7f12.vercel.app`
 **Nota/limitação conhecida**: `isTabActive` em `TabBarV2.jsx` só marca uma aba como ativa se a rota for exatamente `/app`, `/conteudo`/`/conteudo/*`, ou `/jornada`/`/jornada/*`. Rotas fora dessas três famílias (ex. `/financas`, `/perfil`, `/mavf`, `/diagnostico-completo`) não ativam nenhuma aba — isso é esperado nesta etapa (a v2 não tem aba de Finanças, e essas telas ainda não foram redesenhadas; a Etapa C decide pra onde essas rotas apontam na nova IA de navegação).
 
 **Nada commitado ainda** — aguardando autorização do Jackson.
+
+Atualização: commitada e pushada (`5937e8b`), autorizado pelo Jackson.
+
+---
+
+## Entrega — Etapa C (parcial: Início v2 + Meu Mês v2 — concluída, aguardando autorização pra commit)
+
+Etapa C do prompt original: "Home v2 (telas 01–04, com a linha da Comunidade no WhatsApp) + Meu Mês com Previsto × Realizado (telas 10–11): blocos em acordeão (um aberto por vez, prévia dos pendentes, 'Ver todos' abre a tela do bloco), lendo financial_data e os helpers de finance.calculations.js."
+
+### Arquivos criados
+- `components/home/v2/HomeContentV2.jsx` — conteúdo do Início v2: busca "Pergunte ao Jackson AI" (linka pra `/jackson-ia`) + chips de sugestão (idem); card "Meu Mês" só com o **realizado** de cada bloco + saldo realizado em destaque (usa `totalRealizado`/`totalRealizadoContas` de `finance.calculations.js`, dado real de `/api/finance/month`), linka pra `/financas`; grid de 4 ferramentas (Meu Mês/Patrimônio/Investimentos/Minha Vida) com cadeado reaproveitando `hasPatrimonyAccess`/`hasStudentAccess` (mesma lógica de acesso que já existia); linha "Comunidade da turma" linkando pro WhatsApp.
+- `src/modules/finance/presentation/v2/MeuMesV2.jsx` — tela de Meu Mês v2: os 6 blocos em acordeão **(um aberto por vez)**, navegação de mês, card de saldo previsto × realizado com veredito ("a previsão fecha/não fecha com sobra/falta de X"). Reaproveita **as mesmas funções puras** de edição (`finance-month-editor.js` — já testadas, usadas pelo editor desktop) e **o mesmo contrato de API** (`/api/finance/month`, incluindo o `action: 'toggle_realized'` que preserva ZeroCoins/eventos de feed) — zero mudança de backend.
+
+### Arquivos alterados
+- `app/app/page.js`: branch `uiV2` dentro de `.fz-mobile-only` — `HomeContentV2` no lugar do `FinanceSummaryCard`+grid antigo. Grid de ferramentas da v2 (`toolsV2`) é uma lista nova, separada da lista antiga (`navigationCards`) — a v2 tem só 4 itens (Educação virou aba, Comunidade virou linha, Meu Diagnóstico sai da Home — vai pra dentro de Minha Vida quando a Etapa D redesenhar essa tela).
+- `app/financas/page.js`: branch `uiV2` dentro de `.fz-mobile-only` — `<AppHeader title="Meu mês" subtitle="Método dos 6 Blocos"/>` + `<MeuMesV2/>` + `<BottomNav/>` no lugar do `FinanceAppPage` legado. Desktop (`.fz-desktop-only`) não muda em nada.
+
+### Simplificação consciente em relação ao mockup (documentada no próprio código)
+O mockup mostra, em cada bloco aberto, só uma **prévia de até 3 itens pendentes** + "Ver todos os N itens" (que abriria uma tela própria do bloco, como a "Bloco Contas"). Implementei diferente: ao abrir um bloco, mostro a **lista completa e editável** (nome, previsto, realizado, igual ao editor desktop) direto ali, sem uma tela de detalhe separada por bloco. Motivo: a funcionalidade central pedida é preencher o mês; a tela de detalhe por bloco é maior escopo (mais uma rota por bloco, mais um padrão de navegação) sem ganho funcional pra quem está testando a v2 agora. Dá pra revisitar isso depois se a lista ficar longa demais na prática.
+
+Outra simplificação: os itens pendentes no mockup mostram um "sub-texto" com prazo (ex. "Vence em 15/11"). O schema real (`createFinanceItem`/`createContaSubcat`) **não tem campo de data de vencimento** — não inventei esse dado; mostro só nome + valor previsto/realizado, que é o que existe de verdade.
+
+### `npm test` / `npm run build`
+170 testes (nenhum novo — mudança é só apresentação, reaproveitando lógica pura já testada), build sem erro, `/app` e `/financas` continuam estáticas.
+
+Preview: `https://zeroapp-94htfx6z0-jacksons-projects-7f9c7f12.vercel.app` — testar com `/app?ui=v2` numa tela estreita.
+
+**Ainda não feito desta Etapa C**: as telas "Home — estados" (negativo/vazio/DESPERTAR, telas 02-04 do mockup) continuam mostrando o conteúdo v2 de forma genérica, sem as variações visuais específicas de cada estado (ex. convite ao método em vez do card Meu Mês quando DESPERTAR). Pode entrar depois, não bloqueia o resto.
+
+**Nada commitado ainda** — aguardando autorização do Jackson.
