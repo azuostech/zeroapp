@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { normalizeFinancialData } from '@/src/modules/finance/domain/defaults';
 import {
+  parseCurrency,
   totalPrevisto,
   totalPrevistoContas,
   totalRealizado,
@@ -13,12 +14,14 @@ import {
   addSimpleItem,
   removeSimpleItem,
   updateSimpleItemField,
+  updateSimpleItemRealizado,
   addContaGroup,
   removeContaGroup,
   updateContaGroupField,
   addContaSubcat,
   removeContaSubcat,
   updateContaSubcatField,
+  updateContaSubcatRealizado,
   getPreviousPeriod,
   getNextPeriod
 } from '@/src/modules/finance/application/finance-month-editor';
@@ -53,7 +56,7 @@ const BLOCOS_ORDEM = [
 ];
 
 function fmtBRL(value) {
-  const n = Number(value || 0);
+  const n = parseCurrency(value);
   return (n < 0 ? '−' : '') + 'R$ ' + Math.abs(n).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 }
 
@@ -112,8 +115,9 @@ function blocoTotais(data, key) {
   return { previsto: totalPrevisto(data?.[key]), realizado: totalRealizado(data?.[key]) };
 }
 
-function ItemRowV2({ item, onFieldChange, onToggleRealized, onRemove }) {
+function ItemRowV2({ item, onFieldChange, onRealizadoChange, onToggleRealized, onRemove }) {
   const realized = Boolean(item.realized);
+
   return (
     <div className="fz-mm-item">
       <button
@@ -137,6 +141,7 @@ function ItemRowV2({ item, onFieldChange, onToggleRealized, onRemove }) {
           onChange={(event) => onFieldChange('nome', event.target.value)}
           style={{ textDecoration: realized ? 'line-through' : 'none', color: realized ? 'var(--text3)' : 'var(--text)' }}
         />
+        {realized ? <span className="fz-mm-item__status">Pago</span> : null}
         <div className="fz-mm-item__valores">
           <input
             type="text"
@@ -153,7 +158,7 @@ function ItemRowV2({ item, onFieldChange, onToggleRealized, onRemove }) {
               className="fz-mm-item__valor fz-mm-item__valor--real"
               placeholder="Realizado"
               value={item.valor_realizado ?? ''}
-              onChange={(event) => onFieldChange('valor_realizado', event.target.value)}
+              onChange={(event) => onRealizadoChange(event.target.value)}
             />
           ) : null}
         </div>
@@ -383,6 +388,9 @@ export default function MeuMesV2() {
                               onFieldChange={(field, value) =>
                                 aplicarEdicao(updateContaSubcatField(data, grupoIndex, subcatIndex, field, value))
                               }
+                              onRealizadoChange={(value) =>
+                                aplicarEdicao(updateContaSubcatRealizado(data, grupoIndex, subcatIndex, value))
+                              }
                               onToggleRealized={(realized) =>
                                 alternarRealizado('contas', realized, subcat.valor_realizado || subcat.valor_previsto || '0', {
                                   grupo_index: grupoIndex,
@@ -413,6 +421,7 @@ export default function MeuMesV2() {
                           key={index}
                           item={item}
                           onFieldChange={(field, value) => aplicarEdicao(updateSimpleItemField(data, bloco.key, index, field, value))}
+                          onRealizadoChange={(value) => aplicarEdicao(updateSimpleItemRealizado(data, bloco.key, index, value))}
                           onToggleRealized={(realized) =>
                             alternarRealizado(bloco.key, realized, item.valor_realizado || item.valor_previsto || '0', {
                               item_index: index
@@ -437,7 +446,7 @@ export default function MeuMesV2() {
         {saveStatus === 'saving' ? 'Salvando…' : saveStatus === 'saved' ? '✓ Salvo' : saveStatus === 'erro' ? 'Erro ao salvar' : ''}
       </span>
 
-      <style jsx>{`
+      <style jsx global>{`
         .fz-mm {
           padding: 8px 16px calc(96px + var(--safe-bottom));
           display: flex;
@@ -461,6 +470,8 @@ export default function MeuMesV2() {
         .fz-mm-nav button {
           width: 40px;
           height: 40px;
+          min-width: 40px;
+          min-height: 40px;
           border-radius: 50%;
           border: none;
           background: transparent;
@@ -659,6 +670,8 @@ export default function MeuMesV2() {
           margin-top: 2px;
           width: 26px;
           height: 26px;
+          min-width: 26px;
+          min-height: 26px;
           border-radius: 50%;
           border: 2px solid var(--border-strong);
           background: transparent;
@@ -693,6 +706,13 @@ export default function MeuMesV2() {
           font-size: 14px;
         }
 
+        .fz-mm-item__status {
+          font-size: 12px;
+          color: var(--green-dark);
+          font-weight: 600;
+          padding: 0 2px;
+        }
+
         .fz-mm-item__valores {
           display: flex;
           gap: 6px;
@@ -722,6 +742,8 @@ export default function MeuMesV2() {
           margin-top: 2px;
           width: 28px;
           height: 28px;
+          min-width: 28px;
+          min-height: 28px;
           border: none;
           background: transparent;
           color: var(--red);

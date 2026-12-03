@@ -105,6 +105,40 @@ function applyToggleRealized(sourceData, togglePayload) {
   return data;
 }
 
+function temValorDefinido(value) {
+  return value !== undefined && value !== null && String(value).trim() !== '';
+}
+
+/**
+ * Correção pontual pra itens pagos antes de o previsto passar a acompanhar o
+ * realizado quando nunca foi definido (ver updateSimpleItemRealizado em
+ * finance-month-editor.js): preenche o previsto de qualquer item já
+ * realizado cujo previsto nunca foi definido, usando o valor realizado.
+ */
+function applyRepairPrevisto(sourceData) {
+  const data = normalizeFinancialData(sourceData);
+  let changed = 0;
+
+  const repararItem = (item) => {
+    if (!item || typeof item !== 'object') return;
+    if (!item.realized) return;
+    if (temValorDefinido(item.valor_previsto ?? item.valor)) return;
+    const realizado = toMoneyString(item.valor_realizado ?? '0', '0');
+    item.valor_previsto = realizado;
+    item.valor = realizado;
+    changed += 1;
+  };
+
+  SIMPLE_BLOCKS.forEach((bloco) => {
+    (data[bloco] || []).forEach(repararItem);
+  });
+  (data.contas || []).forEach((grupo) => {
+    (grupo.subcats || []).forEach(repararItem);
+  });
+
+  return { data, changed };
+}
+
 function getToggleTarget(sourceData, togglePayload) {
   const data = normalizeFinancialData(sourceData);
 
@@ -306,6 +340,29 @@ export async function POST(request) {
         coins_balance: coinsBalance,
         coins_warning: coinsWarning
       });
+    }
+
+    if (action === 'repair_previsto') {
+      const currentData = await loadFinancialMonth({
+        supabase,
+        userId: context.targetUserId,
+        month,
+        year
+      });
+
+      const { data: repairedData, changed } = applyRepairPrevisto(currentData);
+
+      if (changed > 0) {
+        await saveFinancialMonth({
+          supabase,
+          userId: context.targetUserId,
+          month,
+          year,
+          data: repairedData
+        });
+      }
+
+      return NextResponse.json({ success: true, ok: true, data: repairedData, changed });
     }
 
     if (action) {

@@ -3,12 +3,14 @@ import {
   addSimpleItem,
   removeSimpleItem,
   updateSimpleItemField,
+  updateSimpleItemRealizado,
   addContaGroup,
   removeContaGroup,
   updateContaGroupField,
   addContaSubcat,
   removeContaSubcat,
   updateContaSubcatField,
+  updateContaSubcatRealizado,
   getPreviousPeriod,
   getNextPeriod
 } from './finance-month-editor';
@@ -52,6 +54,26 @@ describe('finance-month-editor (blocos simples)', () => {
     const next = updateSimpleItemField(data, 'receitas', 9, 'nome', 'x');
     expect(next).toBe(data);
   });
+
+  it('preenche o previsto junto quando o item nunca teve previsto definido', () => {
+    const data = { receitas: [{ nome: 'Bico', valor_previsto: '', valor_realizado: '0', realized: true }] };
+    const next = updateSimpleItemRealizado(data, 'receitas', 0, '1');
+    expect(next.receitas[0]).toMatchObject({ valor_realizado: '1', valor_previsto: '1' });
+  });
+
+  it('continua acompanhando o previsto enquanto o usuario digita o realizado', () => {
+    let data = { receitas: [{ nome: 'Bico', valor_previsto: '', valor_realizado: '0', realized: true }] };
+    data = updateSimpleItemRealizado(data, 'receitas', 0, '1');
+    data = updateSimpleItemRealizado(data, 'receitas', 0, '13');
+    data = updateSimpleItemRealizado(data, 'receitas', 0, '130');
+    expect(data.receitas[0]).toMatchObject({ valor_realizado: '130', valor_previsto: '130' });
+  });
+
+  it('nao mexe no previsto quando ele ja foi definido explicitamente', () => {
+    const data = { receitas: [{ nome: 'Salário', valor_previsto: '1000', valor_realizado: '0', realized: true }] };
+    const next = updateSimpleItemRealizado(data, 'receitas', 0, '900');
+    expect(next.receitas[0]).toMatchObject({ valor_realizado: '900', valor_previsto: '1000' });
+  });
 });
 
 describe('finance-month-editor (contas: grupos e subcategorias)', () => {
@@ -93,6 +115,12 @@ describe('finance-month-editor (contas: grupos e subcategorias)', () => {
   it('atualiza o valor previsto de uma subcategoria', () => {
     const next = updateContaSubcatField(baseData(), 0, 0, 'valor_previsto', '600');
     expect(next.contas[0].subcats[0].valor_previsto).toBe('600');
+  });
+
+  it('preenche o previsto da subcategoria junto quando ela nunca teve previsto definido', () => {
+    const data = { contas: [{ nome: 'Habitação', subcats: [{ nome: 'Extra', valor_previsto: '', valor_realizado: '0', realized: true }] }] };
+    const next = updateContaSubcatRealizado(data, 0, 0, '250');
+    expect(next.contas[0].subcats[0]).toMatchObject({ valor_realizado: '250', valor_previsto: '250' });
   });
 });
 

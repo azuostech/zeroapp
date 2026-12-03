@@ -1,4 +1,4 @@
-function parseCurrency(value) {
+export function parseCurrency(value) {
   if (value === null || value === undefined) return 0;
   if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
   if (typeof value !== 'string') return 0;
@@ -48,3 +48,13 @@ export const totalPrevistoContas = (grupos = []) =>
 
 export const totalRealizadoContas = (grupos = []) =>
   grupos.reduce((acc, grupo) => acc + totalRealizado(Array.isArray(grupo?.subcats) ? grupo.subcats : []), 0);
+
+export const totalProjetado = (itens = []) =>
+  itens.reduce((acc, item) => {
+    const previsto = item?.valor_previsto ?? item?.valor ?? '0';
+    const valor = item?.realized ? item?.valor_realizado ?? previsto : previsto;
+    return acc + parseCurrency(valor);
+  }, 0);
+
+export const totalProjetadoContas = (grupos = []) =>
+  grupos.reduce((acc, grupo) => acc + totalProjetado(Array.isArray(grupo?.subcats) ? grupo.subcats : []), 0);

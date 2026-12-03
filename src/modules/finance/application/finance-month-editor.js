@@ -10,6 +10,25 @@ function cloneData(data) {
   return JSON.parse(JSON.stringify(data));
 }
 
+function temValorDefinido(value) {
+  return value !== undefined && value !== null && String(value).trim() !== '';
+}
+
+/**
+ * Decide se o previsto deve acompanhar um novo valor digitado em realizado:
+ * quando nunca houve previsto definido, ou quando o previsto atual ainda é
+ * uma cópia do realizado anterior (ou seja, o usuário não editou o previsto
+ * manualmente depois que ele passou a acompanhar o realizado). Sem isso,
+ * acompanhar só o primeiro caractere digitado deixaria o previsto parado
+ * num valor parcial enquanto o realizado continua sendo digitado.
+ */
+function devePreencherPrevistoComRealizado(item) {
+  const previstoAtual = item.valor_previsto ?? item.valor;
+  if (!temValorDefinido(previstoAtual)) return true;
+  const realizadoAnterior = item.valor_realizado;
+  return temValorDefinido(realizadoAnterior) && String(previstoAtual).trim() === String(realizadoAnterior).trim();
+}
+
 export function isSimpleBlock(blockKey) {
   return SIMPLE_BLOCK_KEYS.includes(blockKey);
 }
@@ -31,6 +50,27 @@ export function updateSimpleItemField(data, blockKey, index, field, value) {
   const list = next[blockKey] || [];
   if (!list[index]) return data;
   list[index] = { ...list[index], [field]: value };
+  next[blockKey] = list;
+  return next;
+}
+
+/**
+ * Atualiza o valor realizado de um item simples. Se o item nunca teve um
+ * previsto definido, o previsto passa a acompanhar o realizado (sem isso,
+ * marcar algo como pago sem previsto prévio deixava o previsto travado em
+ * "não definido" pra sempre, quebrando a comparação previsto x realizado).
+ */
+export function updateSimpleItemRealizado(data, blockKey, index, value) {
+  const next = cloneData(data);
+  const list = next[blockKey] || [];
+  if (!list[index]) return data;
+  const atual = list[index];
+  const devePreencherPrevisto = devePreencherPrevistoComRealizado(atual);
+  list[index] = {
+    ...atual,
+    valor_realizado: value,
+    ...(devePreencherPrevisto ? { valor_previsto: value } : null)
+  };
   next[blockKey] = list;
   return next;
 }
@@ -85,6 +125,30 @@ export function updateContaSubcatField(data, groupIndex, subcatIndex, field, val
   if (!subcats[subcatIndex]) return data;
   const nextSubcats = [...subcats];
   nextSubcats[subcatIndex] = { ...nextSubcats[subcatIndex], [field]: value };
+  groups[groupIndex] = { ...group, subcats: nextSubcats };
+  next.contas = groups;
+  return next;
+}
+
+/**
+ * Mesma regra de updateSimpleItemRealizado, mas pra subcategorias dentro de
+ * "Pagar as Contas" (data.contas[grupo].subcats[subcat]).
+ */
+export function updateContaSubcatRealizado(data, groupIndex, subcatIndex, value) {
+  const next = cloneData(data);
+  const groups = next.contas || [];
+  if (!groups[groupIndex]) return data;
+  const group = groups[groupIndex];
+  const subcats = group.subcats || [];
+  if (!subcats[subcatIndex]) return data;
+  const atual = subcats[subcatIndex];
+  const devePreencherPrevisto = devePreencherPrevistoComRealizado(atual);
+  const nextSubcats = [...subcats];
+  nextSubcats[subcatIndex] = {
+    ...atual,
+    valor_realizado: value,
+    ...(devePreencherPrevisto ? { valor_previsto: value } : null)
+  };
   groups[groupIndex] = { ...group, subcats: nextSubcats };
   next.contas = groups;
   return next;
