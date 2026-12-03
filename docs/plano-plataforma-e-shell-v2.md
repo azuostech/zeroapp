@@ -371,7 +371,7 @@ Pedido: *"no segundo card onde aparece os blocos, em vez de quantidade 8/8 coloq
 1. Duas linhas — nome do bloco por extenso numa linha, Realizado/Previsto numa linha abaixo (mesmo padrão já usado no `BlocoHeader`). Resolve o truncamento, mas aumenta a altura de cada item da lista.
 2. Notação compacta tipo "R$ 14,7k" em vez do valor completo — mantém uma linha só, mas perde a precisão de centavos.
 
-**Não implementado ainda** — aguardando o Jackson escolher.
+**Resolvido**: Jackson escolheu a opção de duas linhas. `SequenciaCard` reestruturado — a linha do nome (bolinha + "N · Título") agora ocupa a largura toda do item, sem dividir espaço com o valor; "Realizado / Previsto" virou uma segunda linha, à direita, logo abaixo, antes da barra de progresso (`.fz-fin-sequencia__done` saiu de dentro de `.fz-fin-sequencia__linha`, virou `display: block; text-align: right`; `gap` do item reduzido de 7px pra 4px). Validado: lint limpo, 174 testes, build sem erro. Preview: `https://zeroapp-orwlwqrcy-jacksons-projects-7f9c7f12.vercel.app`.
 
 ### `npx eslint .` / `npm test` / `npm run build`
 Validado a cada rodada desta leva: lint limpo (1 warning pré-existente de `app/layout.js`, não relacionado), testes subiram de 170 → **174** (4 novos em `finance-month-editor.test.js`, cobrindo `updateSimpleItemRealizado`/`updateContaSubcatRealizado`), build sem erro, `/financas` continua estático.

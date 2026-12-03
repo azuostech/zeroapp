@@ -532,9 +532,9 @@ function SequenciaCard({ blocos, onIr }) {
                 <span className="fz-fin-sequencia__nome">
                   {bloco.numero} · {bloco.titulo}
                 </span>
-                <span className="fz-fin-sequencia__done">
-                  {fmtBRL(bloco.realizado)} / {fmtBRL(bloco.previsto)}
-                </span>
+              </span>
+              <span className="fz-fin-sequencia__done">
+                {fmtBRL(bloco.realizado)} / {fmtBRL(bloco.previsto)}
               </span>
               <span className="fz-fin-sequencia__bar">
                 <span className="fz-fin-sequencia__bar-fill" style={{ width: `${pct}%`, background: bloco.cor }} />
@@ -1546,7 +1546,7 @@ export default function FinanceDesktopEditor() {
         .fz-fin-sequencia__item {
           display: flex;
           flex-direction: column;
-          gap: 7px;
+          gap: 4px;
           padding: 8px 6px;
           border: 0;
           background: transparent;
@@ -1584,10 +1584,12 @@ export default function FinanceDesktopEditor() {
         }
 
         .fz-fin-sequencia__done {
+          display: block;
           font-family: 'Space Mono', monospace;
           font-size: 11px;
           color: var(--text3);
           white-space: nowrap;
+          text-align: right;
         }
 
         .fz-fin-sequencia__bar {

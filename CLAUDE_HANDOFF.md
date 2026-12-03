@@ -2863,3 +2863,11 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - Preview mais recente (antes deste commit): `https://zeroapp-ctruzyifp-jacksons-projects-7f9c7f12.vercel.app`.
 - **Mockup do canvas (`Financas-Editor-Proposta`, v3) não foi atualizado** com nada desta rodada — continua refletindo só a entrega do agente em segundo plano, antes dos bugfixes. Gap conhecido, não pedido ainda.
 - **Commitado e pushado** nesta rodada — Jackson autorizou explicitamente ("faça o commit") depois de validar o preview acima.
+
+## Atualização 2026-12-03 (cont.) — `SequenciaCard` em duas linhas
+
+- Jackson escolheu a opção de duas linhas pra resolver o truncamento do nome dos blocos no card "Sequência do Método" (das duas sugeridas: duas linhas vs. notação compacta "R$14,7k").
+- **`finance-desktop-editor.jsx`**: `SequenciaCard` reestruturado — a linha com a bolinha colorida + nome do bloco agora ocupa a largura toda (sem dividir espaço com o valor), e "Realizado / Previsto" virou uma segunda linha, alinhada à direita, logo abaixo, antes da barra de progresso. CSS: `.fz-fin-sequencia__done` saiu de dentro de `.fz-fin-sequencia__linha` pra ser um `<span>` de bloco próprio (`display: block; text-align: right`), `.fz-fin-sequencia__item` teve o `gap` reduzido de 7px pra 4px pra acomodar a linha extra sem alongar demais cada item.
+- Validado: lint limpo, 174 testes, build sem erro, `/financas` continua estático.
+- Preview: `https://zeroapp-orwlwqrcy-jacksons-projects-7f9c7f12.vercel.app`.
+- **Commitado e pushado** — Jackson pediu direto ("implemente a opção de duas linhas, commit e atualiza o handoff").
