@@ -515,3 +515,40 @@ Jackson, no meio da investigação do bug acima, mandou um screenshot de `/mavf`
 ### Validação
 
 `npx eslint .` limpo, 174 testes (sem testes novos — mudança é de payload/UI, sem lógica pura nova que peça teste unitário), `npm run build` sem erro (`/mavf` e `/mavf/historico` continuam rotas estáticas).
+
+## Etapa D (cont.) — Investimentos v2 (2026-12-05)
+
+Quarta frente da Etapa D, escolhida por Jackson entre as opções restantes (Patrimônio/Investimentos/Educação/Conquistas). Li o mockup real (`Investimentos-Light.dc.html`) no design canvas antes de implementar, em vez de assumir o layout.
+
+### O que o mockup pede
+
+Tela mobile (390×844): "TOTAL INVESTIDO" + rendimento do mês; card "Reserva de Liquidez" (valor atual × meta, barra, "X,X meses de custo de vida · previsão de completar em Y"); card vermelho "Dívida cara × dinheiro investido" linkando pro Jackson AI; seção "Carteira por objetivo" (grupos por objetivo, cada posição com nome/fonte/data/valor/variação); link "Política · N de 5"; botão "Adicionar investimento"; FAB do Jackson AI flutuando; `TabBar`/header padrão.
+
+### O que já existia de dado real
+
+O módulo de investimentos (`src/modules/investments/`) já tinha quase tudo isso calculado em algum endpoint, só não montado nesse layout:
+
+- `/api/investments/overview` → `total`, `month` (rendimento + comparação com CDI), `goals` (totais agregados por objetivo), `alerts` (inclusive `type: 'expensive_debt'` — "Dívida cara e dinheiro investido", já comparando a taxa da dívida mais cara com o rendimento aproximado da carteira), `policySummary`. **Não** devolve o valor absoluto da Reserva de Liquidez (só os indicadores derivados de `reserveStatus`), então a Reserva precisou de um segundo fetch.
+- `/api/investments/reserve` → `total` (valor atual da reserva), `target`, `pct`, `label`, `monthsLabel`, `monthsToGoalLabel` — exatamente os números do card do mockup. É o mesmo endpoint que a `ReservePage` (v1) já usa.
+- `/api/investments/positions` + `/api/investments/goals` → lista crua de posições e objetivos; a `PortfolioPage` (v1, aba "Carteira") já tem uma função `groupPositions` que agrupa por objetivo/classe/instituição — não exportada, então a v2 reimplementou uma versão fixa em "por objetivo" (`groupByGoal`, ~12 linhas) em vez de importar.
+- `/api/investments/policy` → `results` por regra + `summarizePolicy` (mesma função que a `PolicyPage` usa pra mostrar "N cumpridas").
+
+### Decisões conscientes (onde a v2 se afasta do mockup)
+
+1. **Alerta de dívida cara linka pro Jackson AI** (`/jackson-ia`), e não pra `/financas/patrimonio/dividas` como o mesmo alerta linka no hub v1. O mockup desenha esse card como um convite a uma conversa de mentoria ("leve para a próxima sessão"), não como atalho de gestão de dívida — segui o mockup aqui porque é uma diferença de intenção de produto, não um detalhe visual.
+2. **Variação da posição em %, não em R$ fixo**. O mockup mostra números como "+R$ 46" ao lado de cada posição — são valores de exemplo do protótipo, sem campo real equivalente calculado em lugar nenhum do app (o rendimento mensal é só agregado, não por posição). A `PortfolioPage` real já calcula `positionReturn(position).pct` por posição (só pra ativos com preço de mercado — `b3_quote`/`tesouro_price`/`cvm_quota`/`fx_ptax`); a v2 usa esse dado real (▲/▼ X%) em vez de inventar um R$ que não existe.
+3. **Outros alertas (política, prazo, valor desatualizado) aparecem numa lista compacta abaixo do card de dívida**, mesmo o mockup só desenhando o alerta de dívida. Cortar os outros alertas seria uma regressão de funcionalidade real em relação ao hub v1 (que já mostra todos).
+4. **Cores dos tokens reais do projeto** (`var(--green)`, `var(--red)`, `var(--gold)`, `var(--bg2)` etc. de `styles/theme.css`), não a paleta de hex fixos do mockup (`#00873C`, `#F2F4F1`...) — mesmo padrão já usado em `MinhaVidaV2`/`HomeContentV2`.
+
+### Arquivos
+
+- **Novo**: `src/modules/investments/presentation/v2/InvestimentosV2.jsx` — componente autossuficiente (busca os próprios dados via `useInvestments`, sem props do pai, mesmo padrão do `MinhaVidaV2`/`MeuMesV2`). Loading/erro simples; estado vazio (sem nenhuma posição) reaproveita a cópia e os links do hub v1 ("Comece pela sua Reserva de Liquidez").
+- **Alterado**: `app/financas/investimentos/page.jsx` — ganhou um branch `uiV2` (sem checar modo admin: o admin usa uma rota própria, `app/admin/users/[id]/investimentos/page.jsx`, não tocada, que continua sempre v1). Quando `uiV2` está ligada, monta `InvestimentosV2` já dentro do padrão `.fz-desktop-shell`/`<DesktopNav/>`/`.fz-desktop-content` — nasce com o trilho lateral do desktop, sem precisar do retrofit que `/mavf` precisou (seção anterior). `FAB`/`JacksonAIModal` ficam direto na página, mesmo padrão do Início (`app/app/page.js`), porque o mockup também mostra o FAB do Jackson AI nessa tela.
+
+### O que ficou de fora (consciente)
+
+`InvestmentsShell.jsx` (usado por Carteira/Reserva/Política/Calendário/Importar/detalhe de posição) **não foi tocado** — essas sub-telas continuam só v1, mobile-only, sem `DesktopNav`. O mockup desta frente só cobre a tela-hub (`Investimentos-Light.dc.html`); se Jackson quiser o trilho lateral nessas sub-telas também, é um retrofit separado, no mesmo espírito do que já foi feito pro `MAVFAppShell`.
+
+### Validação
+
+`npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é de apresentação/fetch, sem lógica pura nova), `npm run build` sem erro (`/financas/investimentos` continua estático). Não validei a tela autenticada visualmente neste ambiente (sem sessão logada nem credenciais de teste nesta sandbox).
