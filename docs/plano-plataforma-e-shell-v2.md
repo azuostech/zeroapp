@@ -552,3 +552,46 @@ O módulo de investimentos (`src/modules/investments/`) já tinha quase tudo iss
 ### Validação
 
 `npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é de apresentação/fetch, sem lógica pura nova), `npm run build` sem erro (`/financas/investimentos` continua estático). Não validei a tela autenticada visualmente neste ambiente (sem sessão logada nem credenciais de teste nesta sandbox).
+
+## Etapa D (cont.) — Menu lateral reorganizado em grupos (2026-12-05)
+
+Jackson pediu pra organizar o trilho lateral do desktop em grupos: "Finanças > Minhas Finanças / Investimentos / Patrimônio" e "Minha Vida > Jornada / Meu Diagnóstico", e atualizar o mockup e o handoff.
+
+### Por que isso precisou de perguntas antes de implementar
+
+O menu flat de hoje tinha duas armadilhas que uma implementação às pressas teria pisado:
+
+1. **O item "Jornada" já existia**, mas apontava pra `/jornada` — uma rota cujo conteúdo real é a tela de **Conquistas** (h1 "Conquistas 🏆", ZeroCoins/fases/medalhas; o `BottomNavLegacy` já rotula essa mesma rota corretamente como "Conquistas", só o `DesktopNav` estava com o rótulo errado). Como o novo submenu "Jornada" (de "Minha Vida") ia apontar pra `/mavf` — que é o que o `BottomNavLegacy` chama de "Minha Jornada" — ficaria ambíguo ter dois "Jornada" diferentes no mesmo menu, cada um pra uma tela completamente diferente.
+2. **"Meu Diagnóstico" é um nome que já existe em dois lugares**: o produto pago de diagnóstico completo/IRC (`/diagnostico-completo`, já no menu) e a aba interna "Meu diagnóstico" dentro do próprio `/mavf` (mockup `Diagnostico-Light.dc.html`, hoje só um placeholder "Em construção" dentro do `MinhaVidaV2`, sem dado real — ver seção "Minha Vida v2" acima).
+
+Perguntei via `AskUserQuestion`. Respostas de Jackson:
+
+1. Renomear o item antigo pra **"Conquistas"** (nome real da tela), não remover.
+2. "Meu Diagnóstico" no submenu aponta pro **`/diagnostico-completo`** (produto pago existente), não pra aba interna do `/mavf`.
+3. O grupo no trilho lateral é **recolhível** (clica pra abrir/fechar o submenu) — não "sempre expandido" como o mockup `Main.dc.html` (concepção web mais larga) já fazia com suas seções tituladas. É uma peça de UI nova: o trilho de 56px nunca teve grupos antes.
+
+### Implementação
+
+`components/design-system/DesktopNav.jsx` foi reescrito: `NAV_ITEMS` agora é uma mistura de itens soltos (`{href, icon, label}`, renderizados como sempre) e grupos (`{key, icon, label, children: [...]}`, renderizados por um novo componente `NavGroup`). Um grupo é um `<button>` — não um `<Link>`, porque o nome do grupo em si não é mais uma tela específica — que abre/fecha seu `children` ao clicar, com seta (`expand_more`/`expand_less`, Material Symbols) e cor verde quando a rota atual está dentro dele. Estado de aberto/fechado é local (`useState<Set>`), inicializado e atualizado (via `useEffect` no `pathname`) pra sempre incluir o grupo da rota atual — mas sem fechar nenhum grupo que o usuário tenha aberto manualmente.
+
+Estrutura final do `NAV_ITEMS`:
+- Início (solto)
+- **Finanças** (grupo) → Minhas Finanças (`/financas`, ícone `calendar_month` — mesmo ícone que a Home v2 já usa pra "Meu Mês"), Investimentos (`/financas/investimentos`, `trending_up`), Patrimônio (`/financas/patrimonio`, `account_balance`)
+- Educação (solto)
+- Comunidade (solto)
+- **Minha Vida** (grupo) → Jornada (`/mavf`, ícone `route`), Meu Diagnóstico (`/diagnostico-completo`, `assignment`)
+- Conquistas (solto, `/jornada`, renomeado — era "Jornada")
+- Você (fixo no fim, como já era)
+
+`styles/design-system.css` ganhou as classes do grupo: `.fz-desktop-nav__group` (wrapper), `.fz-desktop-nav__group-toggle` (o botão, reaproveita a base de `.fz-desktop-nav__item` + modificador `--active`), `.fz-desktop-nav__group-chevron` (seta, posicionada absoluta no canto do botão pra não quebrar o layout de 2 linhas ícone+label que todo item do trilho já tem), `.fz-desktop-nav__group-children` (lista dos filhos, com uma linha vertical fina conectando ao grupo via `::before`) e `.fz-desktop-nav__item--child` (filhos um pouco menores — ícone 18px em vez de 22px, label 8px em vez de 9px — pra caber nos 56px de largura do trilho sem esticar a coluna).
+
+### Mockup atualizado
+
+`Main.dc.html` no design canvas é a única tela do canvas que já modelava um menu lateral com seções agrupadas (é um conceito de "Web — Início" mais largo, 264px de trilho com títulos de seção tipo "MÉTODO"/"JORNADA", diferente do trilho real implementado, que é estreito e usa grupos recolhíveis em vez de seções tituladas). Atualizei as seções pra refletir a mesma reorganização:
+- "MÉTODO" → **"FINANÇAS"**, itens na ordem pedida: Minhas Finanças, Investimentos, Patrimônio.
+- "JORNADA" → **"MINHA VIDA"**, só com Jornada + Meu Diagnóstico (ícone novo, `I.diag`, um clipboard simples).
+- Educação e Conquistas, que saíram do grupo "Minha Vida" nessa reorganização, foram pra uma seção nova **"EXPLORAR"** — não é uma seção que Jackson pediu explicitamente; é só onde esses 2 itens soltos precisavam ir nessa mockup específica (que exige todo item estar dentro de alguma seção titulada), pra não desaparecerem da tela. No trilho real implementado eles continuam soltos, sem nenhum "grupo" ou seção ao redor.
+
+### Validação
+
+`npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é só de navegação/UI, sem lógica pura nova que peça teste unitário), `npm run build` sem erro.
