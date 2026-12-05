@@ -11,7 +11,8 @@ const NAV_ITEMS = [
   { href: '/conteudo', icon: 'school', label: 'Educação' },
   { href: COMMUNITY_WHATSAPP_URL, icon: 'forum', label: 'Comunidade' },
   { href: '/diagnostico-completo', icon: 'assignment', label: 'Meu Diagnóstico' },
-  { href: '/jornada', icon: 'emoji_events', label: 'Jornada' }
+  { href: '/jornada', icon: 'emoji_events', label: 'Jornada' },
+  { href: '/mavf', icon: 'spa', label: 'Minha Vida' }
 ];
 
 const BOTTOM_ITEM = { href: '/perfil', icon: 'person', label: 'Você' };

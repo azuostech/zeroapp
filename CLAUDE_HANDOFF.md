@@ -2890,4 +2890,11 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - **Alterado**: `app/mavf/page.jsx` ganhou um branch `uiV2 && !adminMode` (modo admin nunca vê a v2) que troca o conteúdo pelo `MinhaVidaV2`; `hooks/useMavfSummary.js` ganhou um parâmetro opcional `enabled` pra evitar que a busca de resumo de práticas do v1 rode em duplicidade quando a v2 está ativa.
 - **Diferença consciente em relação ao padrão da Etapa C**: não limitei a v2 a `.fz-mobile-only` — `/mavf` nunca teve um layout específico de desktop pra proteger (nunca ganhou o `DesktopNav`/trilho lateral que Home/Finanças/Perfil já têm), então a v2 aqui vale em qualquer largura quando a flag está ligada.
 - Validado: `npx eslint .` limpo, 174 testes (nenhum novo — mudança é só de apresentação/fetch, sem lógica pura nova), `npm run build` sem erro (`/mavf` continua estático). Não consegui validar a tela autenticada visualmente neste ambiente (mesma limitação: sem sessão logada nem credenciais de teste) — confirmei só que `/mavf` não dá 500 e redireciona certo quando deslogado.
-- Jackson pediu o link de teste; gerado via push pro branch de trabalho pra acionar o preview do Vercel (ver link mais recente no topo deste arquivo ou no histórico do Vercel).
+- Jackson pediu o link de teste; gerado via push pro branch de trabalho pra acionar o preview do Vercel. Commit `d4dd100`, preview: `https://zeroapp-a6x3yi2tq-jacksons-projects-7f9c7f12.vercel.app` — testar em `/mavf?ui=v2`.
+
+## Atualização 2026-12-05 (cont.) — Item "Minha Vida" no menu vertical do desktop
+
+- Jackson pediu um ícone no menu vertical (trilho lateral do desktop) chamado "Minha Vida", linkando pra `/mavf`, pra aparecer dentro do dashboard desktop.
+- **Alterado**: `components/design-system/DesktopNav.jsx` — novo item em `NAV_ITEMS` (`{ href: '/mavf', icon: 'spa', label: 'Minha Vida' }`), posicionado depois de "Jornada" e antes do item "Você" (que fica fixo no fim da coluna). Ícone `spa`, o mesmo já usado pra esse destino na grade de ferramentas da Home v2. O rótulo já sai em caixa alta sozinho — `.fz-desktop-nav__item span:last-child` já tem `text-transform: uppercase` no CSS existente, então não precisei escrever "MINHA VIDA" em caixa alta no código.
+- Validado: lint limpo, 174 testes, build sem erro.
+- Commitado e pushado — Jackson autorizou direto ("pode comitar e já deixa pronto o link").
