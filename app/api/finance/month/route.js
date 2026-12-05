@@ -7,6 +7,7 @@ import {
   validateMonthYear
 } from '@/src/modules/finance/application/finance-service';
 import { normalizeFinancialData } from '@/src/modules/finance/domain/defaults';
+import { parseCurrency } from '@/src/modules/finance/domain/finance.calculations';
 import { resolveImpersonationContext } from '@/src/modules/admin/application/admin-impersonation-service';
 import { recordAdminAudit } from '@/src/modules/admin/application/admin-audit-service';
 import { getServiceSupabase } from '@/src/lib/supabase/service';
@@ -95,12 +96,15 @@ function applyToggleRealized(sourceData, togglePayload) {
 
   const previsto = toMoneyString(target.valor_previsto ?? target.valor ?? '0', '0');
   const atualRealizado = toMoneyString(target.valor_realizado ?? '0', '0');
-  const requestedRealizado = toMoneyString(togglePayload.valorRealizado, atualRealizado || previsto || '0');
+  // "||" sozinho não serve pra decidir o fallback: a string "0" é truthy em
+  // JS, então um Realizado explicitamente zerado nunca cairia pro Previsto.
+  const fallbackRealizado = parseCurrency(atualRealizado) > 0 ? atualRealizado : previsto;
+  const requestedRealizado = toMoneyString(togglePayload.valorRealizado, fallbackRealizado);
 
   target.realized = togglePayload.realized;
   target.valor_previsto = previsto;
   target.valor = toMoneyString(target.valor ?? previsto, previsto);
-  target.valor_realizado = togglePayload.realized ? requestedRealizado || previsto || '0' : '0';
+  target.valor_realizado = togglePayload.realized ? requestedRealizado : '0';
 
   return data;
 }

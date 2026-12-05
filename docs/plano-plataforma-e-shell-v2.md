@@ -459,3 +459,59 @@ Home v2 e Meu Mês v2 só aparecem dentro de `.fz-mobile-only` (abaixo de 1024px
 `npx eslint .` limpo, 174 testes (sem testes novos — mudança é de apresentação/fetch, sem lógica pura nova que peça teste unitário), `npm run build` sem erro (`/mavf` continua rota estática). Não foi possível validar a tela autenticada visualmente neste ambiente (sem sessão logada do Jackson nem credenciais de teste) — confirmei só, via `curl`, que `/mavf` não retorna erro 500 e redireciona corretamente quando deslogado.
 
 Jackson pediu o link de teste antes de decidir sobre o commit final; gerado via push pro branch de trabalho pra acionar o preview automático do Vercel.
+
+## Etapa D (cont.) — "Minha Vida" no trilho lateral do desktop (2026-12-05)
+
+Jackson pediu um ícone no `DesktopNav` (trilho lateral do desktop) chamado "Minha Vida", linkando pra `/mavf`. **Alterado**: `components/design-system/DesktopNav.jsx` — novo item em `NAV_ITEMS`, `{ href: '/mavf', icon: 'spa', label: 'Minha Vida' }`, posicionado depois de "Jornada" e antes do item fixo "Você". Ícone `spa`, o mesmo já usado pra esse destino na grade de ferramentas da Home v2. O rótulo já sai em caixa alta sozinho (`.fz-desktop-nav__item span:last-child` já tem `text-transform: uppercase`), sem precisar escrever em maiúsculas no código.
+
+## Etapa D (cont.) — bug do toggle "Pago" + /mavf dentro do dashboard desktop (2026-12-05)
+
+### Bug: marcar "Pago" zerava o Realizado em vez de copiar o Previsto
+
+Jackson reportou por screenshot: ao marcar um item como "Pago" (clicar na bolinha), o campo Previsto ficava em 0 e o valor não era copiado pro Realizado — mesmo quando o item já tinha um Previsto definido. Comportamento esperado, confirmado por ele: marcar como Pago deve copiar o Previsto pro Realizado (os dois iguais até o usuário editar algum); se o usuário alterar qualquer um dos dois depois, o valor alterado é o que fica — mesma relação "mirror" já usada no sentido Realizado→Previsto (`devePreencherPrevistoComRealizado`), só que na direção oposta, no momento do toggle.
+
+**Causa raiz**: em `finance-desktop-editor.jsx` e `MeuMesV2.jsx`, o `onClick` da bolinha montava o valor a enviar pro toggle assim:
+```js
+onToggleRealized={(realized) => onToggleRealized(index, realized, item.valor_realizado || item.valor_previsto || '0')}
+```
+A string `"0"` é **truthy** em JavaScript. Qualquer item nunca realizado tem `valor_realizado` armazenado como a string `"0"` (não `undefined`/`null`) — então `item.valor_realizado || item.valor_previsto` nunca chegava a avaliar o lado direito: o `||` já "encontrava" um valor verdadeiro em `"0"` e parava ali. O backend recebia `"0"` como se fosse um valor real escolhido pelo usuário, em vez de "nenhum valor ainda, usa o previsto". O editor mobile legado (`finance-app-page.jsx`, `toggleSimplesRealized`/`toggleSubcatRealized`) já fazia essa checagem certa, comparando o valor **numérico** (`pm(item.valor_realizado) <= 0`) em vez da string — por isso nunca teve esse bug.
+
+**Corrigido**: novo helper em cada um dos dois arquivos:
+```js
+// Ao marcar como Pago, usa o Realizado já digitado (se for um valor real,
+// não "0") ou copia o Previsto — "||" sozinho não serve aqui porque a
+// string "0" é truthy em JS e travava o fallback pro Previsto.
+function valorParaToggle(item) {
+  return parseCurrency(item.valor_realizado) > 0 ? item.valor_realizado : (item.valor_previsto || item.valor || '0');
+}
+```
+Substituído nos 4 pontos onde o valor era montado inline (bloco simples e subcategoria de contas, em cada um dos dois arquivos).
+
+**De quebra, corrigido o mesmo padrão no backend** (`app/api/finance/month/route.js`, `applyToggleRealized`): a linha `target.valor_realizado = togglePayload.realized ? requestedRealizado || previsto || '0' : '0';` tinha o mesmo problema — se `requestedRealizado` fosse legitimamente a string `"0"` (ex. um Realizado explicitamente zerado marcado como Pago), o `||` substituiria silenciosamente pelo Previsto, o que não é o comportamento correto. Simplificado pra `target.valor_realizado = togglePayload.realized ? requestedRealizado : '0';`, com o fallback de `requestedRealizado` (quando o cliente não envia `valor_realizado` nenhum) decidido via `parseCurrency` em vez de encadeamento de `||`. Import novo: `parseCurrency` de `finance.calculations.js` (já existia, só não era usado neste arquivo).
+
+### `/mavf` ganhou o trilho lateral (DesktopNav) no desktop
+
+Jackson, no meio da investigação do bug acima, mandou um screenshot de `/mavf` em largura de desktop mostrando só o header+bottomnav mobile ocupando a tela toda, sem o trilho lateral que Finanças/Perfil/Início já têm — pediu pra essa tela ficar "dentro do dashboard principal, com o menu lateral na versão desktop".
+
+**Causa**: `components/mavf/MAVFAppShell.jsx` (usado por `/mavf`, `/mavf/historico` e `/jackson-ia`) nunca teve o padrão `.fz-desktop-shell`/`<DesktopNav/>`/`.fz-desktop-content` que as outras rotas ganharam na Fase 4/5 — só renderizava `<AppHeader/>` + conteúdo + `<BottomNav/>` em qualquer largura.
+
+**Corrigido**: `MAVFAppShell` ganhou uma prop opcional `desktopNav` (default `false` — **não muda nada** pra quem já usa o shell sem passar essa prop). Quando `desktopNav` está ligada (e `hideNavigation` não está), o conteúdo é envolvido assim:
+```jsx
+<div className="fz-desktop-shell">
+  <DesktopNav />
+  <div className="fz-desktop-content">
+    {header}
+    <main className="mavf-app-content mavf-app-content--desktop-shell">{children}</main>
+  </div>
+</div>
+<div className="fz-mobile-only">{bottomNav}</div>
+```
+— o mesmo padrão de Perfil/Finanças (`<AppHeader/>` continua sendo renderizado normalmente; ele já se esconde sozinho em ≥1024px via CSS interno, então não duplica com o header das outras telas). O `BottomNav`, que antes aparecia em qualquer largura, virou `.fz-mobile-only` (só mobile) quando `desktopNav` está ativa. Um `@media (min-width: 1024px)` extra zera o `padding-bottom` reservado pro BottomNav (`.mavf-app-content--desktop-shell`), senão sobrava um espaço vazio embaixo no layout de desktop.
+
+`app/mavf/page.jsx` e `app/mavf/historico/page.jsx` passaram a chamar `<MAVFAppShell ... desktopNav>` em todas as suas renderizações (exceto quando `hideNavigation={adminMode}` já está ligada — modo admin continua sem chrome nenhum, como antes).
+
+**Decisão consciente de não mexer em `/jackson-ia`**: essa tela também usa `MAVFAppShell`, mas é intencionalmente tela cheia no desktop — decisão já registrada neste mesmo arquivo (seção da leitura do mockup: "Jackson AI: tela cheia... diferente do que a Fase 4/5 já fez pro desktop"). Como `desktopNav` é opt-in (default `false`), `/jackson-ia` continua exatamente como estava, sem precisar tocar no arquivo dela.
+
+### Validação
+
+`npx eslint .` limpo, 174 testes (sem testes novos — mudança é de payload/UI, sem lógica pura nova que peça teste unitário), `npm run build` sem erro (`/mavf` e `/mavf/historico` continuam rotas estáticas).

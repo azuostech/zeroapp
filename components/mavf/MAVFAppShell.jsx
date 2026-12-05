@@ -2,15 +2,43 @@
 
 import AppHeader from '@/components/layout/AppHeader';
 import BottomNav from '@/components/layout/BottomNav';
+import DesktopNav from '@/components/design-system/DesktopNav';
 
-export default function MAVFAppShell({ children, activeTab = 'mavf', hideNavigation = false }) {
+/**
+ * `desktopNav` é opt-in (default false) pra não mudar o comportamento de quem
+ * já usa este shell hoje (ex. Jackson AI, que é tela cheia de propósito no
+ * desktop — ver docs/plano-plataforma-e-shell-v2.md). Só `/mavf` liga essa
+ * flag, pra ganhar o mesmo trilho lateral (DesktopNav) que Finanças/Perfil/
+ * Início já têm.
+ */
+export default function MAVFAppShell({ children, activeTab = 'mavf', hideNavigation = false, desktopNav = false }) {
+  const header = hideNavigation ? null : <AppHeader />;
+  const main = <main className="mavf-app-content">{children}</main>;
+  const bottomNav = hideNavigation ? null : <BottomNav activeTab={activeTab} />;
+
+  const body =
+    desktopNav && !hideNavigation ? (
+      <>
+        <div className="fz-desktop-shell">
+          <DesktopNav />
+          <div className="fz-desktop-content">
+            {header}
+            <main className="mavf-app-content mavf-app-content--desktop-shell">{children}</main>
+          </div>
+        </div>
+        <div className="fz-mobile-only">{bottomNav}</div>
+      </>
+    ) : (
+      <>
+        {header}
+        {main}
+        {bottomNav}
+      </>
+    );
+
   return (
     <div className="mavf-app-container">
-      {hideNavigation ? null : <AppHeader />}
-
-      <main className="mavf-app-content">{children}</main>
-
-      {hideNavigation ? null : <BottomNav activeTab={activeTab} />}
+      {body}
 
       <style jsx>{`
         .mavf-app-container {
@@ -32,6 +60,12 @@ export default function MAVFAppShell({ children, activeTab = 'mavf', hideNavigat
         @media (min-width: 768px) {
           .mavf-app-content {
             padding: 24px 20px calc(96px + env(safe-area-inset-bottom));
+          }
+        }
+
+        @media (min-width: 1024px) {
+          .mavf-app-content--desktop-shell {
+            padding-bottom: 24px;
           }
         }
       `}</style>

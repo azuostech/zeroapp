@@ -90,7 +90,7 @@ export default function MAVFHistoricoPage({ adminViewUserId = null, adminClientL
 
   if (loading) {
     return (
-      <MAVFAppShell activeTab="mavf" hideNavigation={adminMode}>
+      <MAVFAppShell activeTab="mavf" hideNavigation={adminMode} desktopNav>
         <div className={styles.page}><div className={styles.loading}>Carregando histórico...</div></div>
       </MAVFAppShell>
     );
@@ -98,7 +98,7 @@ export default function MAVFHistoricoPage({ adminViewUserId = null, adminClientL
 
   if (accessDenied) {
     return (
-      <MAVFAppShell activeTab="mavf" hideNavigation={adminMode}>
+      <MAVFAppShell activeTab="mavf" hideNavigation={adminMode} desktopNav>
         <div className={styles.page}>
           <MAVFPaywall currentTier={currentTier} />
         </div>
@@ -107,7 +107,7 @@ export default function MAVFHistoricoPage({ adminViewUserId = null, adminClientL
   }
 
   return (
-    <MAVFAppShell activeTab="mavf" hideNavigation={adminMode}>
+    <MAVFAppShell activeTab="mavf" hideNavigation={adminMode} desktopNav>
       <div className={styles.page}>
         {adminMode ? (
           <div className={styles.adminBanner}>

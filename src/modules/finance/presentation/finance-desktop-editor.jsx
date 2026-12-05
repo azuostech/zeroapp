@@ -115,6 +115,13 @@ function temValor(value) {
   return value !== undefined && value !== null && String(value).trim() !== '';
 }
 
+// Ao marcar como Pago, usa o Realizado já digitado (se for um valor real,
+// não "0") ou copia o Previsto — "||" sozinho não serve aqui porque a
+// string "0" é truthy em JS e travava o fallback pro Previsto.
+function valorParaToggle(item) {
+  return parseCurrency(item.valor_realizado) > 0 ? item.valor_realizado : (item.valor_previsto || item.valor || '0');
+}
+
 function passaFiltro(item, filtro) {
   if (filtro === 'pend') return !item.realized;
   if (filtro === 'paid') return !!item.realized;
@@ -367,7 +374,7 @@ function BlocoSimples({ chave, numero, titulo, sub, cor, suave, itens, expanded,
               cor={cor}
               onFieldChange={(field, value) => onFieldChange(index, field, value)}
               onRealizadoChange={(value) => onRealizadoChange(index, value)}
-              onToggleRealized={(realized) => onToggleRealized(index, realized, item.valor_realizado || item.valor_previsto || '0')}
+              onToggleRealized={(realized) => onToggleRealized(index, realized, valorParaToggle(item))}
               onRemove={() => onRemove(index)}
             />
           ))}
@@ -447,7 +454,7 @@ function BlocoContas({ numero, titulo, sub, cor, suave, addPh, grupos, expanded,
                         cor={cor}
                         onFieldChange={(field, value) => onFieldChange(grupoIndex, index, field, value)}
                         onRealizadoChange={(value) => onRealizadoChange(grupoIndex, index, value)}
-                        onToggleRealized={(realized) => onToggleRealized(grupoIndex, index, realized, item.valor_realizado || item.valor_previsto || '0')}
+                        onToggleRealized={(realized) => onToggleRealized(grupoIndex, index, realized, valorParaToggle(item))}
                         onRemove={() => onRemoveSubcat(grupoIndex, index)}
                       />
                     ))}

@@ -60,6 +60,13 @@ function fmtBRL(value) {
   return (n < 0 ? '−' : '') + 'R$ ' + Math.abs(n).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 }
 
+// Ao marcar como Pago, usa o Realizado já digitado (se for um valor real,
+// não "0") ou copia o Previsto — "||" sozinho não serve aqui porque a
+// string "0" é truthy em JS e travava o fallback pro Previsto.
+function valorParaToggle(item) {
+  return parseCurrency(item.valor_realizado) > 0 ? item.valor_realizado : (item.valor_previsto || item.valor || '0');
+}
+
 async function apiRequest(path, options = {}) {
   const res = await fetch(path, {
     ...options,
@@ -392,7 +399,7 @@ export default function MeuMesV2() {
                                 aplicarEdicao(updateContaSubcatRealizado(data, grupoIndex, subcatIndex, value))
                               }
                               onToggleRealized={(realized) =>
-                                alternarRealizado('contas', realized, subcat.valor_realizado || subcat.valor_previsto || '0', {
+                                alternarRealizado('contas', realized, valorParaToggle(subcat), {
                                   grupo_index: grupoIndex,
                                   subcat_index: subcatIndex
                                 })
@@ -423,7 +430,7 @@ export default function MeuMesV2() {
                           onFieldChange={(field, value) => aplicarEdicao(updateSimpleItemField(data, bloco.key, index, field, value))}
                           onRealizadoChange={(value) => aplicarEdicao(updateSimpleItemRealizado(data, bloco.key, index, value))}
                           onToggleRealized={(realized) =>
-                            alternarRealizado(bloco.key, realized, item.valor_realizado || item.valor_previsto || '0', {
+                            alternarRealizado(bloco.key, realized, valorParaToggle(item), {
                               item_index: index
                             })
                           }

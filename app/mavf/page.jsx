@@ -83,7 +83,7 @@ export default function MAVFPage({ adminViewUserId = null, adminClientLabel = ''
   if (showV2) {
     return (
       <>
-        <MAVFAppShell activeTab="mavf">
+        <MAVFAppShell activeTab="mavf" desktopNav>
           <div className={styles.page}>
             <div className={styles.pageHeader}>
               <div>
@@ -190,7 +190,7 @@ export default function MAVFPage({ adminViewUserId = null, adminClientLabel = ''
   if (loading) {
     return (
       <>
-        <MAVFAppShell activeTab="mavf" hideNavigation={adminMode}>
+        <MAVFAppShell activeTab="mavf" hideNavigation={adminMode} desktopNav>
           <div className={styles.page}>
             <div className={styles.loading}>
               <div>
@@ -209,7 +209,7 @@ export default function MAVFPage({ adminViewUserId = null, adminClientLabel = ''
   if (accessDenied) {
     return (
       <>
-        <MAVFAppShell activeTab="mavf" hideNavigation={adminMode}>
+        <MAVFAppShell activeTab="mavf" hideNavigation={adminMode} desktopNav>
           <div className={styles.page}>
             <MAVFPaywall currentTier={currentTier} />
           </div>
@@ -376,7 +376,7 @@ export default function MAVFPage({ adminViewUserId = null, adminClientLabel = ''
 
   return (
     <>
-      <MAVFAppShell activeTab="mavf" hideNavigation={adminMode}>
+      <MAVFAppShell activeTab="mavf" hideNavigation={adminMode} desktopNav>
         <div className={styles.page}>
           {adminMode ? (
             <div className={styles.adminBanner}>
