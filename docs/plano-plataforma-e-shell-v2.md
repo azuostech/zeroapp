@@ -423,3 +423,39 @@ Não redesenhei a tela Perfil inteira pro layout v2 do mockup (`Perfil-Light.dc.
 `npx eslint .` limpo (mesmo warning pré-existente, não relacionado, em `app/layout.js`), **174 testes** (sem testes novos — a mudança é rota + UI, sem lógica pura nova que justifique teste unitário), `npm run build` sem erro (`/api/profile/delete` registrada como rota dinâmica, `/perfil` continua estático). Não foi possível validar a tela autenticada visualmente neste ambiente (sem sessão logada do Jackson nem credenciais de teste disponíveis aqui) — pedi revisão visual antes do commit.
 
 Jackson revisou e autorizou o commit ("faça o commit").
+
+## Etapa D (cont.) — Minha Vida v2, aba "Roda da vida" (2026-12-05)
+
+Segunda frente da Etapa D, escolhida por Jackson: "Minha Vida (Roda da Vida)".
+
+### Escopo decidido com o Jackson antes de codar
+
+A tela "Minha Vida" do mockup (`project/Roda-Light.dc.html` e `project/Diagnostico-Light.dc.html`) tem 2 abas internas:
+- **"Roda da vida"**: gráfico radar de 8 pilares (feito à mão com `<path>` no mockup) + lista de objetivos + aviso de próxima avaliação. Já existe em produção como `/mavf` — só que com **11 pilares reais** (`lib/mavf-config.js`), sessões conduzidas por mentor (não o usuário sozinho) e uma seção extra de práticas diárias (Ganhos/Gratidão/Identidade) que o mockup não modela.
+- **"Meu diagnóstico"**: rótulo de perfil financeiro ("Sobrevivente"), 5 indicadores de 0 a 10 (Organização do mês, Dívidas, Reserva de Liquidez, Comportamento com dinheiro, Planejamento) e uma lista de recomendações da mentoria com status feito/pendente, linkando pra outras telas do app.
+
+Antes de implementar, procurei no código uma fonte de dados real pra essa segunda aba e não achei nenhuma — não é o Diagnóstico Completo (IRC), que é um produto pago separado (identificador/reprogramador de crenças), nem nada no módulo de patrimônio ("Estado A" ali é outro conceito, de antes/depois patrimonial, sem essas 5 dimensões). Perguntei ao Jackson como seguir (3 opções: só a Roda da vida agora; as duas abas com um cálculo simplificado que eu definiria; ou ele já ter a fonte desses dados em mente). Ele escolheu **só a aba Roda da vida agora** — "Meu diagnóstico" fica registrado como pendência até ter uma fonte de dados real definida.
+
+### Implementação
+
+- **`components/mavf/v2/MinhaVidaV2.jsx`** (novo): componente autossuficiente, seguindo o mesmo padrão de `HomeContentV2`/`MeuMesV2` (busca os próprios dados via `fetch`, não recebe nada via props do componente pai) — ao contrário do padrão do `HomeHubPage`, que busca os dados financeiros uma vez e passa por prop pro `HomeContentV2`. Escolhi o padrão "autossuficiente" porque a tela `/mavf` tem uma máquina de estados de sessão bem mais complexa (sem sessão / sessão concluída / sessão em andamento com progresso por pilar) e replicar isso como props do componente pai exigiria reestruturar bastante o `app/mavf/page.jsx` original pra pouco ganho.
+  - Nav de 2 abas (segmented control) igual ao mockup: "Roda da vida" / "Meu diagnóstico", estado local `activeSection`.
+  - Aba "Roda da vida": reaproveita o `WheelChart` de verdade (component já existente, canvas + os 11 pilares reais de `MAVF_PILLARS` — **não troquei pros 8 pilares do mockup**, que são só placeholder visual) e os mesmos 3 estados de sessão do `/mavf` v1:
+    1. Sem sessão ativa nem concluída → card de estado vazio + botão "Atualizar sessão".
+    2. Só sessão concluída → card com "Sessão de DD/MM · finalizada" + média calculada a partir das respostas + `WheelChart` + link "Comparar sessões anteriores" (pra `/mavf/historico`, já existente).
+    3. Sessão ativa → card de progresso (X/11 pilares) + `QuestionSlider` pro pilar atual, ou os estados de espera (resposta confirmada aguardando o mentor liberar o próximo pilar; aguardando próximo pilar; todas as respostas concluídas aguardando o mentor revelar a roda) — idênticos ao v1, só restyled.
+  - Objetivos (`ObjectivesList`, componente já existente com CRUD completo) e os 3 cards de práticas diárias (`GanhosCard`/`GratidaoCard`/`IdentidadeCard`, via `useMavfSummary`) continuam abaixo da roda, exatamente como no v1 — **simplificação consciente**: o mockup não modela essa seção de práticas diárias (não existe nessa tela do protótipo), mas é funcionalidade real que os usuários já usam, então priorizei manter em vez de cortar pra bater 100% com o mockup.
+  - Aba "Meu diagnóstico": card placeholder honesto ("Em construção... ainda estamos definindo os indicadores") — nenhum número ou rótulo de perfil inventado.
+  - CSS usa só os tokens reais do projeto (`var(--bg2)`, `var(--green)`, `var(--border)`, `var(--font-mono)` etc.) — cores/fonte do mockup (`#16261D`/Sora) continuam sendo só referência de layout, igual decidido desde a Etapa C.
+- **`app/mavf/page.jsx`** (alterado): novo branch logo no topo do componente, `if (showV2) { return (...) }` onde `showV2 = uiV2 && !adminMode` — modo admin (visão de um mentor olhando o MAVF de um cliente) nunca cai na v2, continua sempre v1. O `useEffect` que dispara a busca de sessões/respostas do v1 ganhou uma guarda (`if (showV2) return;`) pra não rodar em paralelo com a busca própria do `MinhaVidaV2` quando a v2 está ativa.
+- **`hooks/useMavfSummary.js`** (alterado): novo parâmetro opcional `{ enabled = true }` — quando `false`, o hook não dispara a busca de `/api/mavf/summary` nem fica em `isLoading` pra sempre (põe `isLoading` em `false` direto). Usado em `app/mavf/page.jsx` como `useMavfSummary(targetUserId, { enabled: !showV2 })`, já que o `MinhaVidaV2` chama o mesmo hook internamente — sem essa guarda, a v2 ativa faria essa chamada em duplicidade (uma do `app/mavf/page.jsx`, outra do `MinhaVidaV2`). Mudança compatível com todo uso existente (parâmetro novo é opcional, default `true` preserva o comportamento atual pra quem não passar nada — ex. a visão de admin).
+
+### Diferença consciente em relação ao padrão da Etapa C (Home v2/Meu Mês v2)
+
+Home v2 e Meu Mês v2 só aparecem dentro de `.fz-mobile-only` (abaixo de 1024px) — acima disso, o shell desktop (trilho lateral da Fase 4/5) sempre manda, independente da flag, porque essas rotas já tinham um layout de desktop de verdade pra proteger. `/mavf` nunca ganhou esse tratamento — não tem `<DesktopNav/>` nem `.fz-desktop-shell` nessa rota hoje, então não existe um "layout de desktop" desta tela pra preservar. Por isso, aqui a v2 aparece em qualquer largura quando a flag está ligada (sem o split `.fz-mobile-only`/`.fz-desktop-only`). Isso não piora nada que já não fosse assim: no app nativo (onde a flag `uiV2` de fato liga pra usuário real via Capacitor) a tela nunca roda em largura de desktop; testar com a flag num navegador largo é só um cenário de desenvolvimento, igual já era documentado pra Etapa B.
+
+### Validação
+
+`npx eslint .` limpo, 174 testes (sem testes novos — mudança é de apresentação/fetch, sem lógica pura nova que peça teste unitário), `npm run build` sem erro (`/mavf` continua rota estática). Não foi possível validar a tela autenticada visualmente neste ambiente (sem sessão logada do Jackson nem credenciais de teste) — confirmei só, via `curl`, que `/mavf` não retorna erro 500 e redireciona corretamente quando deslogado.
+
+Jackson pediu o link de teste antes de decidir sobre o commit final; gerado via push pro branch de trabalho pra acionar o preview automático do Vercel.

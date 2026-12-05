@@ -14,7 +14,9 @@ import GratidaoCard from '@/components/mavf/GratidaoCard';
 import IdentidadeCard from '@/components/mavf/IdentidadeCard';
 import FAB from '@/components/layout/FAB';
 import JacksonAIModal from '@/components/layout/JacksonAIModal';
+import MinhaVidaV2 from '@/components/mavf/v2/MinhaVidaV2';
 import { useMavfSummary } from '@/hooks/useMavfSummary';
+import { usePlatform } from '@/hooks/usePlatform';
 import styles from './mavf.module.css';
 
 function withUserQuery(path, userId) {
@@ -59,21 +61,44 @@ export default function MAVFPage({ adminViewUserId = null, adminClientLabel = ''
   const [refreshMessage, setRefreshMessage] = useState('');
   const [lastSessionCheck, setLastSessionCheck] = useState(null);
   const [isIAOpen, setIsIAOpen] = useState(false);
+  const { uiV2 } = usePlatform();
   const adminMode = Boolean(adminViewUserId);
+  const showV2 = uiV2 && !adminMode;
   const targetUserId = adminMode ? adminViewUserId : null;
-  const { summary, isLoading: isSummaryLoading, error: summaryError, refresh: refreshSummary } = useMavfSummary(targetUserId);
+  const { summary, isLoading: isSummaryLoading, error: summaryError, refresh: refreshSummary } = useMavfSummary(targetUserId, { enabled: !showV2 });
   const mavfHistoryHref = adminMode
     ? `/admin/users/${encodeURIComponent(adminViewUserId)}/mavf/historico`
     : '/mavf/historico';
 
   useEffect(() => {
+    if (showV2) return;
     fetchData();
-  }, [adminViewUserId]);
+  }, [adminViewUserId, showV2]);
 
   const currentPillar = useMemo(() => {
     if (!activeSession?.current_pillar) return null;
     return MAVF_PILLARS.find((item) => item.id === activeSession.current_pillar) || null;
   }, [activeSession]);
+
+  if (showV2) {
+    return (
+      <>
+        <MAVFAppShell activeTab="mavf">
+          <div className={styles.page}>
+            <div className={styles.pageHeader}>
+              <div>
+                <h1>Minha Vida 🌱</h1>
+                <p>Sua roda da vida, seus objetivos e suas práticas diárias</p>
+              </div>
+            </div>
+            <MinhaVidaV2 />
+          </div>
+        </MAVFAppShell>
+        <FAB onClick={() => setIsIAOpen(true)} />
+        <JacksonAIModal isOpen={isIAOpen} onClose={() => setIsIAOpen(false)} />
+      </>
+    );
+  }
 
   const fetchData = async () => {
     try {

@@ -8,12 +8,13 @@ function withUserQuery(path, userId) {
   return `${path}${joiner}user_id=${encodeURIComponent(userId)}`;
 }
 
-export function useMavfSummary(targetUserId = null) {
+export function useMavfSummary(targetUserId = null, { enabled = true } = {}) {
   const [summary, setSummary] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchData = useCallback(async () => {
+    if (!enabled) return;
     try {
       setIsLoading(true);
       setError(null);
@@ -34,11 +35,15 @@ export function useMavfSummary(targetUserId = null) {
     } finally {
       setIsLoading(false);
     }
-  }, [targetUserId]);
+  }, [targetUserId, enabled]);
 
   useEffect(() => {
+    if (!enabled) {
+      setIsLoading(false);
+      return;
+    }
     fetchData();
-  }, [fetchData]);
+  }, [fetchData, enabled]);
 
   return {
     summary,
