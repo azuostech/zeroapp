@@ -382,4 +382,44 @@ Preview mais recente (antes do commit desta leva): `https://zeroapp-ctruzyifp-ja
 
 Jackson validou o preview acima e autorizou explicitamente o commit ("faça o commit").
 
-**Nada commitado ainda** — aguardando o Jackson confirmar essa preview (visual + funcional) antes do commit.
+## Etapa D (início) — Perfil + exclusão de conta (2026-12-05)
+
+Primeira frente da Etapa D (prompt "Base multiplataforma + Shell v2"), escolhida por Jackson entre as opções restantes (Patrimônio/Investimentos/Minha Vida/Educação/Conquistas/Jackson AI em v2 também fariam parte da Etapa D). Motivo da escolha: menor escopo e fecha um requisito pendente de App Store/Play Store — toda conta precisa de um jeito de se excluir dentro do próprio app.
+
+### Auditoria de segurança do cascade delete (feita antes de qualquer código)
+
+Pergunta a responder: é seguro implementar exclusão real (hard delete, via `auth.admin.deleteUser`) dado o schema atual, ou alguma FK vai bloquear a operação?
+
+```bash
+grep -rniE "references (auth\.users|public\.profiles)\(id\)" scripts/*.sql *.sql | grep -viE "on delete"
+```
+
+- `public.profiles.id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY` (`supabase-setup.sql`) confirma que deletar a linha em `auth.users` já cascateia pra `profiles`.
+- Praticamente todas as tabelas de dados do usuário (`migrate-area-membros.sql`, `migrate-diagnostico-completo-irc.sql`, `migrate-etapa3-mavf-praticas.sql`, `migrate-etapa4-comunidade-conteudo.sql`, `migrate-etapa6-mavf-participantes.sql` (coluna `user_id`), `migrate-investimentos-etapa-a.sql`, `migrate-patrimonio-etapa-a.sql`, `migrate-patrimonio-2-etapa-a.sql`, `migrate-shamar-etapa-a.sql` (coluna `user_id`), `migrate-shamar-invites.sql`) usam `ON DELETE CASCADE` consistentemente.
+- `ON DELETE SET NULL` (seguro, não bloqueia) em: log de notificação por e-mail, log de eventos da plataforma, convites shamar, log de resgate de cupom/código.
+- **3 colunas sem nenhuma cláusula `ON DELETE`** (Postgres usa `NO ACTION` por padrão, que bloqueia a exclusão se o id aparecer nessas colunas):
+  - `supabase-setup.sql` — `profiles.approved_by UUID REFERENCES auth.users(id)` (admin que aprovou o perfil).
+  - `scripts/migrate-etapa6-mavf-participantes.sql:10` — `added_by_admin_id uuid NOT NULL REFERENCES auth.users(id)` (admin que adicionou o participante).
+  - `scripts/migrate-shamar-etapa-a.sql:201` — `created_by uuid REFERENCES auth.users(id)` (quem criou a configuração da tribo).
+
+**Decisão**: essas 3 colunas só bloqueariam a exclusão se a própria conta sendo excluída for um admin referenciado nelas — não acontece numa exclusão normal de aluno/mentorado, que é o caso de uso real do botão "Excluir minha conta". Não escrevi uma migration agora pra adicionar `ON DELETE SET NULL` nessas 3 colunas; em vez disso, a rota de exclusão captura o erro do Supabase e devolve uma mensagem genérica ("não foi possível excluir sua conta agora") em vez de deixar a exceção subir. Se no futuro uma conta admin precisar se autoexcluir, aí sim vale fazer essa migration.
+
+### Implementação
+
+- **`app/api/profile/delete/route.js`** (novo): `POST`, exige `{ confirmacao: "EXCLUIR" }` no corpo (comparação exata após `trim()`, igual ao `Component` do mockup `Excluir-Light.dc.html`) e a sessão autenticada do próprio usuário via `createServerSupabase().auth.getUser()` — ou seja, só o próprio usuário pode disparar a exclusão da própria conta, nunca de outra. Usa `getServiceSupabase()` (já existente, usado também na avaliação de ZeroCoins) pra chamar `service.auth.admin.deleteUser(user.id)`, que dispara os cascades do banco.
+- **`app/perfil/page.jsx`**: nova seção `danger-zone` com um botão "Excluir minha conta" (texto vermelho `var(--red)`, sem seta de navegação, card próprio no final da página — igual ao mockup). Clicar abre um bottom-sheet (`delete-overlay`/`delete-sheet`, `border-radius: 24px 24px 0 0` no mobile, centralizado em telas ≥760px) com:
+  - Título "Excluir sua conta?" e o parágrafo de aviso **copiado literalmente** do mockup (`Esta ação é permanente. Seus lançamentos dos 6 Blocos, patrimônio, investimentos, roda da vida, conquistas e ZeroCoins serão apagados e não poderão ser recuperados.`).
+  - Campo de texto `monospace`, placeholder "EXCLUIR", `autoComplete="off"`.
+  - Botão "Excluir conta" desabilitado (cinza, `cursor: not-allowed`) até o texto digitado bater exatamente com `EXCLUIR`; aí fica vermelho/habilitado.
+  - Botão "Cancelar" (outline) que fecha o sheet sem fazer nada.
+  - Ao confirmar com sucesso: `getBrowserSupabase().auth.signOut()` + `window.location.href = '/'` — mesmo padrão já usado no `logout()` de `finance-app-page.jsx`.
+
+### Simplificação consciente
+
+Não redesenhei a tela Perfil inteira pro layout v2 do mockup (`Perfil-Light.dc.html` tem seções "Conta" — Dados pessoais/Calendário/Notificações — e "Sobre" — Política de Privacidade/Termos de Uso — como linhas de navegação com ícone). Essas linhas apontam pra telas que ainda não existem no app (não há tela de edição de dados pessoais separada, nem calendário, nem configuração de notificações, nem páginas de política/termos dentro do app). Implementar essas telas está fora do escopo real pedido ("Perfil + **exclusão de conta**" — o requisito concreto é a exclusão). Adicionei só a funcionalidade de exclusão à tela v1 atual, sem flag `uiV2` (a tela nunca teve esse branching). O redesign visual completo do Perfil fica pra quando essas subtelas forem escopadas num prompt futuro.
+
+### Validação
+
+`npx eslint .` limpo (mesmo warning pré-existente, não relacionado, em `app/layout.js`), **174 testes** (sem testes novos — a mudança é rota + UI, sem lógica pura nova que justifique teste unitário), `npm run build` sem erro (`/api/profile/delete` registrada como rota dinâmica, `/perfil` continua estático). Não foi possível validar a tela autenticada visualmente neste ambiente (sem sessão logada do Jackson nem credenciais de teste disponíveis aqui) — pedi revisão visual antes do commit.
+
+Jackson revisou e autorizou o commit ("faça o commit").

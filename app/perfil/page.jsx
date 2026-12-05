@@ -9,6 +9,9 @@ import JacksonAIModal from '@/components/layout/JacksonAIModal';
 import DesktopNav from '@/components/design-system/DesktopNav';
 import { TierBadge } from '@/components/gamification/TierBadge';
 import { hasStudentAccess } from '@/src/modules/profile/domain/access';
+import { getBrowserSupabase } from '@/src/lib/supabase/browser';
+
+const CONFIRMACAO_EXCLUSAO = 'EXCLUIR';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -61,6 +64,11 @@ export default function PerfilPage() {
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordFeedback, setPasswordFeedback] = useState({ type: '', text: '' });
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -205,6 +213,56 @@ export default function PerfilPage() {
       setPasswordFeedback({ type: 'error', text: 'Erro de conexão ao alterar senha.' });
     } finally {
       setPasswordSaving(false);
+    }
+  };
+
+  const openDeleteSheet = () => {
+    setDeleteConfirmText('');
+    setDeleteError('');
+    setDeleteOpen(true);
+  };
+
+  const closeDeleteSheet = () => {
+    if (deleteSubmitting) return;
+    setDeleteOpen(false);
+    setDeleteConfirmText('');
+    setDeleteError('');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText.trim() !== CONFIRMACAO_EXCLUSAO) return;
+
+    setDeleteSubmitting(true);
+    setDeleteError('');
+
+    try {
+      const response = await fetch('/api/profile/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmacao: deleteConfirmText.trim() })
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setDeleteError(
+          payload?.error === 'nao_foi_possivel_excluir'
+            ? 'Não foi possível excluir sua conta agora. Tente novamente ou contate o suporte.'
+            : 'Não foi possível excluir sua conta agora.'
+        );
+        setDeleteSubmitting(false);
+        return;
+      }
+
+      try {
+        const sb = getBrowserSupabase();
+        await sb.auth.signOut();
+      } catch (_) {
+        // no-op
+      }
+      window.location.href = '/';
+    } catch (_) {
+      setDeleteError('Erro de conexão ao excluir sua conta.');
+      setDeleteSubmitting(false);
     }
   };
 
@@ -376,9 +434,56 @@ export default function PerfilPage() {
                 </div>
               ) : null}
             </section>
+
+            <section className="card danger-zone">
+              <button type="button" className="danger-row" onClick={openDeleteSheet}>
+                Excluir minha conta
+              </button>
+            </section>
           </>
         ) : null}
       </main>
+
+      {deleteOpen ? (
+        <div className="delete-overlay" onClick={closeDeleteSheet}>
+          <div className="delete-sheet" onClick={(event) => event.stopPropagation()}>
+            <div className="delete-handle" aria-hidden="true" />
+            <h2>Excluir sua conta?</h2>
+            <p>
+              Esta ação é permanente. Seus lançamentos dos 6 Blocos, patrimônio, investimentos, roda da vida, conquistas e
+              ZeroCoins serão apagados e não poderão ser recuperados.
+            </p>
+
+            <label htmlFor="confirmar-exclusao">Digite EXCLUIR para confirmar</label>
+            <input
+              id="confirmar-exclusao"
+              type="text"
+              value={deleteConfirmText}
+              onChange={(event) => setDeleteConfirmText(event.target.value)}
+              placeholder="EXCLUIR"
+              autoComplete="off"
+              disabled={deleteSubmitting}
+            />
+
+            {deleteError ? (
+              <div className="feedback error" role="status">{deleteError}</div>
+            ) : null}
+
+            <button
+              type="button"
+              className="delete-confirm"
+              disabled={deleteConfirmText.trim() !== CONFIRMACAO_EXCLUSAO || deleteSubmitting}
+              onClick={handleDeleteAccount}
+            >
+              {deleteSubmitting ? 'Excluindo...' : 'Excluir conta'}
+            </button>
+
+            <button type="button" className="delete-cancel" onClick={closeDeleteSheet} disabled={deleteSubmitting}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : null}
         </div>
       </div>
 
@@ -712,6 +817,137 @@ export default function PerfilPage() {
           color: var(--muted);
           font-size: 16px;
           line-height: 1;
+        }
+
+        .danger-zone {
+          padding: 4px 20px;
+        }
+
+        .danger-row {
+          width: 100%;
+          border: none;
+          background: transparent;
+          padding: 14px 0;
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--red);
+          text-align: left;
+          cursor: pointer;
+          font-family: var(--font-body);
+        }
+
+        .delete-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.55);
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          z-index: 80;
+        }
+
+        .delete-sheet {
+          width: 100%;
+          max-width: 480px;
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: 24px 24px 0 0;
+          padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+          display: grid;
+          gap: 10px;
+        }
+
+        @media (min-width: 760px) {
+          .delete-overlay {
+            align-items: center;
+          }
+
+          .delete-sheet {
+            border-radius: 20px;
+            padding: 24px;
+          }
+        }
+
+        .delete-handle {
+          width: 40px;
+          height: 4px;
+          border-radius: 4px;
+          background: var(--border);
+          margin: 0 auto 6px;
+        }
+
+        .delete-sheet h2 {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 900;
+          line-height: 1.1;
+          color: var(--text);
+        }
+
+        .delete-sheet p {
+          margin: 0;
+          color: var(--muted);
+          font-size: 13px;
+          line-height: 1.5;
+        }
+
+        .delete-sheet label {
+          font-size: 11px;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+          font-weight: 700;
+          color: var(--muted);
+          margin-top: 4px;
+        }
+
+        .delete-sheet input {
+          width: 100%;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: var(--bg3);
+          color: var(--text);
+          font-size: 14px;
+          font-family: var(--font-mono, monospace);
+          padding: 12px 14px;
+          outline: none;
+        }
+
+        .delete-confirm {
+          width: 100%;
+          border: none;
+          border-radius: 10px;
+          background: var(--red);
+          color: #fff;
+          font-family: var(--font-body);
+          font-size: 14px;
+          font-weight: 700;
+          padding: 13px;
+          cursor: pointer;
+          margin-top: 4px;
+        }
+
+        .delete-confirm:disabled {
+          background: var(--bg3);
+          color: var(--muted);
+          cursor: not-allowed;
+        }
+
+        .delete-cancel {
+          width: 100%;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: transparent;
+          color: var(--text);
+          font-family: var(--font-body);
+          font-size: 14px;
+          font-weight: 700;
+          padding: 13px;
+          cursor: pointer;
+        }
+
+        .delete-cancel:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
         }
 
         @media (max-width: 760px) {
