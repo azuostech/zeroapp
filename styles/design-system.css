@@ -448,7 +448,7 @@
   font-size: 22px;
 }
 
-.fz-desktop-nav__item span:last-child {
+.fz-desktop-nav__item-label {
   font-family: var(--font-body);
   font-size: 9px;
   font-weight: 600;
@@ -470,12 +470,15 @@
   margin-top: auto;
 }
 
-/* Grupos recolhíveis do trilho (Finanças/Minha Vida com submenu) — Etapa D */
+/* Grupos do trilho com submenu em flyout (Finanças/Minha Vida) — Etapa D.
+   Modelo de referência: menu lateral da B3 (ícone na coluna estreita, painel
+   com os itens abrindo por cima do conteúdo ao lado, não empurrando o resto
+   do menu pra baixo). */
 .fz-desktop-nav__group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: relative;
   width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .fz-desktop-nav__group-toggle {
@@ -491,48 +494,58 @@
   color: var(--green-dark);
 }
 
-.fz-desktop-nav__group-toggle .fz-desktop-nav__group-chevron {
+.fz-desktop-nav__group-toggle[aria-expanded='true'] {
+  background: var(--green-dim);
+}
+
+.fz-desktop-nav__group-chevron {
   position: absolute;
   top: 4px;
-  right: 8px;
-  font-size: 13px;
+  right: 6px;
+  font-size: 14px !important;
 }
 
-.fz-desktop-nav__group-children {
-  position: relative;
+.fz-desktop-nav__flyout {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  z-index: 20;
+  min-width: 220px;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 2px;
-  padding: 2px 0 6px;
+  padding: 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 
-.fz-desktop-nav__group-children::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 10px;
-  width: 1px;
-  background: var(--border);
-  transform: translateX(-50%);
-  z-index: 0;
+.fz-desktop-nav__flyout-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.fz-desktop-nav__item--child {
-  width: 56px;
-  min-height: 40px;
-  position: relative;
-  z-index: 1;
-  background: var(--bg-nav);
+.fz-desktop-nav__flyout-item:hover {
+  background: var(--bg3);
 }
 
-.fz-desktop-nav__item--child .material-symbols-outlined {
-  font-size: 18px;
+.fz-desktop-nav__flyout-item--active {
+  color: var(--green-dark);
+  background: var(--green-dim);
 }
 
-.fz-desktop-nav__item--child span:last-child {
-  font-size: 8px;
+.fz-desktop-nav__flyout-item .material-symbols-outlined {
+  font-size: 20px;
 }
 
 .fz-desktop-content {

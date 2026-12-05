@@ -595,3 +595,35 @@ Estrutura final do `NAV_ITEMS`:
 ### Validação
 
 `npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é só de navegação/UI, sem lógica pura nova que peça teste unitário), `npm run build` sem erro.
+
+## Etapa D (cont.) — Menu lateral: bug "EXPAND_LESS" + padrão flyout (2026-12-05)
+
+Jackson mandou 2 screenshots: o menu lateral do app da B3 (ícone na coluna estreita, submenu abrindo como painel por cima do conteúdo, ao lado — não empurrando o resto do menu) e o FZ ao vivo, mostrando o grupo recolhível da seção anterior visivelmente quebrado. Pediu pra consertar o menu "bagunçado" e atualizar o mockup pro modelo da B3.
+
+### O bug: "EXPAND_LESS" aparecendo como texto literal
+
+`.fz-desktop-nav__item span:last-child` era o seletor usado pra estilizar o label de cada item (uppercase, 9px, mono). Isso funcionava enquanto cada item tinha exatamente 2 `<span>` (ícone + label). O grupo recolhível da seção anterior adicionou um 3º `<span>` ao botão do grupo — a seta `expand_more`/`expand_less` —, que passou a ser o último filho de verdade no DOM. O seletor `:last-child` então pegou essa seta, não o label, e aplicou `text-transform: uppercase` no texto que o Material Symbols usa como nome da ligature ("expand_less"). O navegador parou de substituir esse texto pelo glifo do ícone e mostrou a string literal maiúscula "EXPAND_LESS" na tela — um bug real e visível, não cosmético.
+
+**Lição geral**: nunca estilizar via `:last-child`/`:first-child` quando a quantidade de elementos-irmãos pode variar entre usos do mesmo componente — um elemento novo adicionado em outro lugar pode silenciosamente roubar a posição que o seletor dependia. **Correção**: classe explícita `.fz-desktop-nav__item-label`, aplicada diretamente no `<span>` do label (em `NavLink` e dentro de `NavGroup`), independente de quantos outros `<span>` existem ao redor. Confirmado por busca no projeto (`grep`) que nenhum outro arquivo dependia da convenção antiga baseada em posição.
+
+### Troca de padrão: recolhível-inline → flyout (modelo B3)
+
+O grupo recolhível (clica, expande uma lista logo abaixo do botão, empurrando os itens seguintes do menu) foi trocado por um **flyout**: clica no grupo, abre um painel posicionado `absolute` à direita do trilho (`left: calc(100% + 8px)`), por cima do conteúdo da página — sem mover nenhum outro item do menu. Esse é o padrão que Jackson mostrou de referência no app da B3 (coluna estreita de ícones + painel lateral com os itens, em vez de expansão inline).
+
+Mudanças de comportamento:
+- Estado único `openGroupKey: string | null` (antes era um `Set<string>`, permitindo vários grupos abertos ao mesmo tempo) — só um flyout aberto por vez.
+- Fecha ao clicar fora (listener `mousedown` no `document`, verificando se o clique caiu fora do wrapper do grupo via `ref`), ao apertar **Esc**, ou **ao trocar de rota** (`useEffect` no `pathname`) — antes, o grupo que contivesse a rota ativa ficava sempre aberto automaticamente; agora se comporta como qualquer outro flyout.
+- A seta deixou de alternar entre `expand_more`/`expand_less` (não precisa mais sinalizar aberto/fechado via ícone diferente, já que o flyout aparecer/desaparecer já é o sinal visual) e passou a ser um `chevron_right` fixo, apontando pro lado de onde o painel vai abrir — mesma linguagem visual da B3.
+
+### Arquivos
+
+- **`components/design-system/DesktopNav.jsx`** — `NavGroup` reescrito: o `<div className="fz-desktop-nav__flyout">` com os filhos agora é posicionado ao lado do botão (não mais embutido no fluxo vertical do menu), com `role="menu"`/`role="menuitem"` pra acessibilidade. `DesktopNav` (componente raiz) trocou o `Set` de grupos abertos por um único `openGroupKey`, com um `useEffect` que zera esse estado a cada mudança de `pathname`.
+- **`styles/design-system.css`** — saíram `.fz-desktop-nav__group-children`/`.fz-desktop-nav__item--child` (lista inline + filhos reduzidos); entraram `.fz-desktop-nav__flyout` (painel absoluto, `min-width: 220px`, fundo/borda/raio/sombra dos tokens do projeto — `var(--bg2)`, `var(--border)`, `var(--radius-lg)`, `var(--shadow-lg)`, não a paleta azul-marinho da B3, que era só referência de interação) e `.fz-desktop-nav__flyout-item`/`--active` (itens do painel, 44px de altura, ícone 20px).
+
+### Mockup atualizado
+
+`Main.dc.html` no design canvas: os grupos "Finanças" e "Minha Vida" deixaram de mostrar os filhos sempre visíveis logo abaixo do título da seção (padrão da rodada anterior) e passaram a ser um botão com seta (`chevron_right`) que abre um painel flyout ao lado, com o conteúdo real do app (Minhas Finanças/Investimentos/Patrimônio; Jornada/Meu Diagnóstico — mantendo o cadeado nos 3 itens de Finanças quando `tier` é DESPERTAR, mesma regra de antes). Como é uma maquete estática, sem clique de verdade, virou um prop editável no painel do canvas (`openGroup`: nenhum/financas/vida, padrão "financas") pra Jackson escolher qual flyout aparece aberto ao visualizar.
+
+### Validação
+
+`npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é de UI/interação, sem lógica pura nova), `npm run build` sem erro.

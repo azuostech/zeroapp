@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { COMMUNITY_WHATSAPP_URL } from '@/src/lib/community/community-link';
@@ -12,6 +12,12 @@ import { COMMUNITY_WHATSAPP_URL } from '@/src/lib/community/community-link';
 // apontava pra /jornada foi renomeado pra "Conquistas", que é o nome real
 // dessa tela (h1 "Conquistas 🏆", ZeroCoins/fases/medalhas) — só estava
 // rotulado errado antes.
+//
+// O submenu é um flyout que abre pro lado (modelo que Jackson mandou de
+// referência, do app da B3: ícone na coluna estreita + painel com os itens
+// aparecendo por cima do conteúdo, não empurrando o resto do menu pra
+// baixo). Só um flyout fica aberto por vez; fecha ao clicar fora, ao
+// apertar Esc ou ao navegar.
 const NAV_ITEMS = [
   { href: '/app', icon: 'home', label: 'Início' },
   {
@@ -44,10 +50,6 @@ function groupHasActiveChild(group, pathname) {
   return group.children.some((child) => pathname === child.href);
 }
 
-function activeGroupKeys(pathname) {
-  return NAV_ITEMS.filter((item) => item.children && groupHasActiveChild(item, pathname)).map((item) => item.key);
-}
-
 function NavLink({ item, isActive, extraClassName = '' }) {
   const isExternal = /^https?:\/\//i.test(item.href);
   return (
@@ -59,32 +61,60 @@ function NavLink({ item, isActive, extraClassName = '' }) {
       rel={isExternal ? 'noreferrer' : undefined}
     >
       <span className="material-symbols-outlined" aria-hidden="true">{item.icon}</span>
-      <span>{item.label}</span>
+      <span className="fz-desktop-nav__item-label">{item.label}</span>
     </Link>
   );
 }
 
-function NavGroup({ group, pathname, isOpen, onToggle }) {
+function NavGroup({ group, pathname, isOpen, onToggle, onClose }) {
+  const containerRef = useRef(null);
   const isActive = groupHasActiveChild(group, pathname);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function handlePointerDown(event) {
+      if (containerRef.current && !containerRef.current.contains(event.target)) onClose();
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose();
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   return (
-    <div className="fz-desktop-nav__group">
+    <div className="fz-desktop-nav__group" ref={containerRef}>
       <button
         type="button"
         className={`fz-desktop-nav__item fz-desktop-nav__group-toggle ${isActive ? 'fz-desktop-nav__group-toggle--active' : ''}`.trim()}
+        aria-haspopup="true"
         aria-expanded={isOpen}
-        aria-controls={`fz-desktop-nav-group-${group.key}`}
         onClick={() => onToggle(group.key)}
       >
         <span className="material-symbols-outlined" aria-hidden="true">{group.icon}</span>
-        <span>{group.label}</span>
-        <span className="material-symbols-outlined fz-desktop-nav__group-chevron" aria-hidden="true">
-          {isOpen ? 'expand_less' : 'expand_more'}
-        </span>
+        <span className="fz-desktop-nav__item-label">{group.label}</span>
+        <span className="material-symbols-outlined fz-desktop-nav__group-chevron" aria-hidden="true">chevron_right</span>
       </button>
       {isOpen ? (
-        <div id={`fz-desktop-nav-group-${group.key}`} className="fz-desktop-nav__group-children">
+        <div className="fz-desktop-nav__flyout" role="menu">
           {group.children.map((child) => (
-            <NavLink key={child.href} item={child} isActive={pathname === child.href} extraClassName="fz-desktop-nav__item--child" />
+            <Link
+              key={child.href}
+              href={child.href}
+              role="menuitem"
+              onClick={onClose}
+              className={`fz-desktop-nav__flyout-item ${pathname === child.href ? 'fz-desktop-nav__flyout-item--active' : ''}`.trim()}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">{child.icon}</span>
+              <span>{child.label}</span>
+            </Link>
           ))}
         </div>
       ) : null}
@@ -98,29 +128,24 @@ function NavGroup({ group, pathname, isOpen, onToggle }) {
  * no mobile o BottomNav continua como sempre foi. "Você" fica separado no
  * final da coluna (como no mockup), não junto dos outros itens.
  *
- * "Finanças" e "Minha Vida" são grupos recolhíveis: o clique abre/fecha o
- * submenu (não navegam direto, já que o próprio nome do grupo não é mais
- * uma tela específica). O grupo cujo submenu contém a rota atual abre
- * automaticamente; fora isso, o estado de aberto/fechado é só local
- * (não precisa persistir entre navegações).
+ * "Finanças" e "Minha Vida" abrem um flyout (painel) pro lado ao clicar,
+ * em vez de empurrar os outros itens do menu pra baixo. Só um flyout fica
+ * aberto por vez, e ele fecha sozinho ao trocar de rota.
  */
 export default function DesktopNav() {
   const pathname = usePathname();
-  const [openGroups, setOpenGroups] = useState(() => new Set(activeGroupKeys(pathname)));
+  const [openGroupKey, setOpenGroupKey] = useState(null);
 
   useEffect(() => {
-    const active = activeGroupKeys(pathname);
-    if (!active.length) return;
-    setOpenGroups((prev) => new Set([...prev, ...active]));
+    setOpenGroupKey(null);
   }, [pathname]);
 
   function toggleGroup(key) {
-    setOpenGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setOpenGroupKey((prev) => (prev === key ? null : key));
+  }
+
+  function closeGroup() {
+    setOpenGroupKey(null);
   }
 
   return (
@@ -128,7 +153,14 @@ export default function DesktopNav() {
       <div className="fz-desktop-nav__logo" aria-hidden="true">FZ</div>
       {NAV_ITEMS.map((item) =>
         item.children ? (
-          <NavGroup key={item.key} group={item} pathname={pathname} isOpen={openGroups.has(item.key)} onToggle={toggleGroup} />
+          <NavGroup
+            key={item.key}
+            group={item}
+            pathname={pathname}
+            isOpen={openGroupKey === item.key}
+            onToggle={toggleGroup}
+            onClose={closeGroup}
+          />
         ) : (
           <NavLink key={item.href} item={item} isActive={pathname === item.href} />
         )
