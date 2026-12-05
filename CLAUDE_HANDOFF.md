@@ -2897,4 +2897,4 @@ Mais 3 ajustes pedidos pelo Jackson em seguida, com 2 novos screenshots comparan
 - Jackson pediu um ícone no menu vertical (trilho lateral do desktop) chamado "Minha Vida", linkando pra `/mavf`, pra aparecer dentro do dashboard desktop.
 - **Alterado**: `components/design-system/DesktopNav.jsx` — novo item em `NAV_ITEMS` (`{ href: '/mavf', icon: 'spa', label: 'Minha Vida' }`), posicionado depois de "Jornada" e antes do item "Você" (que fica fixo no fim da coluna). Ícone `spa`, o mesmo já usado pra esse destino na grade de ferramentas da Home v2. O rótulo já sai em caixa alta sozinho — `.fz-desktop-nav__item span:last-child` já tem `text-transform: uppercase` no CSS existente, então não precisei escrever "MINHA VIDA" em caixa alta no código.
 - Validado: lint limpo, 174 testes, build sem erro.
-- Commitado e pushado — Jackson autorizou direto ("pode comitar e já deixa pronto o link").
+- Commitado e pushado — Jackson autorizou direto ("pode comitar e já deixa pronto o link"). Commit `b1bd464`, preview: `https://zeroapp-io44q6epy-jacksons-projects-7f9c7f12.vercel.app`.
