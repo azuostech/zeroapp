@@ -627,3 +627,40 @@ Mudanças de comportamento:
 ### Validação
 
 `npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é de UI/interação, sem lógica pura nova), `npm run build` sem erro.
+
+## Etapa D (cont.) — Investimentos liberado pelo menu + confirmação do fluxo de Meu Diagnóstico (2026-12-05)
+
+Jackson testou o menu lateral novo no preview e reportou dois comportamentos: "Investimentos" caindo no dashboard principal, e "Meu Diagnóstico" saindo pra uma página fora do dashboard.
+
+### Investimentos — bloqueio por feature flag removido do middleware
+
+A causa não estava no link do menu (`/financas/investimentos`, correto desde a rodada anterior) — estava em `middleware.js`:
+
+```js
+// Liberação controlada: alunos não acessam Investimentos até a flag pública
+// ser ativada. Admin continua com acesso para QA pelas rotas do mentor.
+if (!INVESTMENTS_ENABLED && !isAdmin) {
+  if (isInvestmentsApi) return jsonError('feature_disabled', 404);
+  if (isInvestmentsArea) return redirect(request, '/app');
+}
+```
+
+`INVESTMENTS_ENABLED` vem de `NEXT_PUBLIC_FEATURE_INVESTMENTS` (`src/lib/features.js`) e estava desligada neste ambiente — então qualquer usuário não-admin que acessasse `/financas/investimentos` (por qualquer caminho, incluindo o menu) era silenciosamente mandado pro Início, e as próprias APIs (`/api/investments/*`) devolviam 404. Essa era uma liberação controlada deliberada (rollout gradual), documentada no próprio comentário acima do bloco.
+
+Jackson confirmou que a tela ainda não está 100% implementada, mas que já pode liberar o acesso direto pelo menu assim mesmo. Removido o bloco inteiro de `middleware.js` e o import não usado de `INVESTMENTS_ENABLED`. Com isso, `/financas/investimentos` e suas APIs passam a seguir só a regra de tier que já existia mais abaixo no mesmo arquivo — a mesma do Patrimônio (`FINANCE_TIERS` = MOVIMENTO/ACELERACAO/AUTOGOVERNO, ou admin sem restrição). Não é um acesso "liberado pra todo mundo" — continua exigindo o mesmo tier que Patrimônio já exige, só não depende mais da flag de rollout.
+
+`INVESTMENTS_ENABLED` continua existindo e sendo usado em outro lugar, sem mudança: `app/app/page.js` usa a mesma flag pra decidir se o card "Investimentos" aparece nas grades de ferramentas do Início (v1 e v2). Jackson falou especificamente do menu lateral, não do Início — então esses dois usos ficaram como estavam. Se ele quiser o card de volta no Início também, é só ligar `NEXT_PUBLIC_FEATURE_INVESTMENTS=true` na Vercel (afeta os dois lugares de uma vez) ou pedir pra tirar o gating do Início especificamente.
+
+### Meu Diagnóstico — comportamento já existia, não precisou de mudança
+
+Jackson descreveu o que a tela deveria fazer: checar se o usuário comprou o Diagnóstico Completo — se sim, mostrar o diagnóstico dele; se não, mostrar a página de compra. Investigando `app/diagnostico-completo/page.jsx`, `src/modules/irc/application/irc-access.js` e `components/irc/IrcExperience.jsx`, confirmei que é exatamente isso que já acontece, sem relação com a reorganização do menu:
+
+1. `getIrcRequestContext()` consulta a tabela `product_access` por uma entitlement ativa do produto IRC (código em `IRC_PRODUCT_CODE`) pro usuário logado.
+2. Sem entitlement (`ok: false`), a página renderiza um card de oferta — preço (R$ 47,90) e botão de compra (Kiwify) — ou redireciona pra `/acesso-restrito` no app nativo, por regra de loja (sem preço/compra dentro do app, App Store 3.1.1).
+3. Com entitlement (`ok: true`), a página renderiza `<IrcExperience/>`, que por sua vez já checa o status do diagnóstico do usuário: se `report_ready`, mostra o relatório pronto (`<IrcReport/>`); senão, continua o fluxo de perguntas de onde ele parou.
+
+A parte "sai do dashboard" é só visual, e não é nova: `/diagnostico-completo` nunca teve o shell `.fz-desktop-shell`/`DesktopNav` — é uma experiência de produto própria (oferta/checkout ou o fluxo de diagnóstico em si), com layout próprio, desde antes da reorganização do menu. Só ficou mais visível agora porque o link saiu de solto no menu antigo pra dentro do grupo "Minha Vida". Fica pendente de resposta do Jackson: manter assim (página de produto fora do shell, como sempre foi) ou trazer esse fluxo pra dentro do shell desktop também — isso sim seria uma mudança real, não feita nesta rodada.
+
+### Validação
+
+`npx eslint .` limpo (mesmo warning pré-existente de `app/layout.js`), 174 testes (nenhum novo — mudança é de gating de rota, sem lógica pura nova), `npm run build` sem erro.
